@@ -45,12 +45,12 @@ const shots = process.env.SHOTS;
 
     await page.goto(url);
     await page.waitForSelector('.card');
-    check(`${size}: three ready lessons`, (await page.locator('.card').count()) === 3);
+    check(`${size}: four ready lessons`, (await page.locator('.card').count()) === 4);
     check(`${size}: home has no sideways scroll`, await noSideScroll());
     await shot('home');
 
     // Finish every ready-made lesson with taps in the right place.
-    for (let n = 0; n < 3; n += 1) {
+    for (let n = 0; n < 4; n += 1) {
       await page.goto(url + '#/');
       await page.locator('.card').nth(n).getByRole('link').click();
       const steps = await page.evaluate((i) => PT.readyLessons[i].steps.map((s) => s.box), n);
@@ -153,9 +153,9 @@ const shots = process.env.SHOTS;
     check(`${size}: lesson is still there after reload`, true);
     await shot('home-own');
     await page.getByRole('button', { name: 'Remove' }).click();
-    check(`${size}: one tap on Remove does not remove`, (await page.locator('.card').count()) === 4);
+    check(`${size}: one tap on Remove does not remove`, (await page.locator('.card').count()) === 5);
     await page.getByRole('button', { name: 'Tap again to remove' }).click();
-    await page.waitForFunction(() => document.querySelectorAll('.card').length === 3);
+    await page.waitForFunction(() => document.querySelectorAll('.card').length === 4);
     check(`${size}: second tap removes`, true);
     await page.locator('input[type=file]').setInputFiles(file);
     await page.getByText('step 1 of 2').waitFor();

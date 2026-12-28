@@ -8,12 +8,12 @@ Made by Sree. Started December 28, 2026.
 
 ## Try it
 
-Open `index.html` in a browser. There is nothing to install.
+Open <https://javalkarsreecharan-lgtm.github.io/pretend-tap/>. There is nothing to install.
 
 ## What it does
 
 1. **Practice.** Hints get stronger: first which way to look, then the helper's hint, then the spot itself.
-2. **Ready-made lessons.** Send a text, join a video call, make the words bigger.
+2. **Ready-made lessons.** Send a text, join a video call, make the words bigger, block a scam text.
 3. **Make a lesson.** Add your own screenshots, mark the tap spots, cover private info, and share it as a file.
 
 ## What it can't do

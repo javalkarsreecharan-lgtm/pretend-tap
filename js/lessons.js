@@ -92,6 +92,26 @@
     text(195, 374, 'So your family can see you.', 17, '#565d6a', 'middle') + rect(42, 402, 306, 1, '#c9cdd5') + rect(195, 402, 1, 88, '#c9cdd5') +
     text(118, 453, "Don't allow", 19, '#2468b5', 'middle') + text(272, 453, 'Allow', 21, '#2468b5', 'middle', 700), '#fff');
 
+  // Lesson 4: a made-up scam text, and how to block the sender.
+  const scamList = screen('#fff', heading('Messages') + [
+    ['M', 'Maya', 'See you Sunday!', '#a34a83'],
+    ['?', 'Unknown number', 'Your package is stuck! Pay...', '#6c7380'],
+    ['T', 'Tom next door', 'Thanks for the tomatoes', '#8a5a24'],
+  ].map(([l, name, last, color], i) => {
+    const y = 160 + i * 92;
+    return face(52, y, l, color) + text(94, y - 5, name, 21, '#1b1f27', 'start', 700) + text(94, y + 21, last, 17, '#565d6a') + rect(94, y + 44, 296, 1, '#d9dce2');
+  }).join(''));
+  const scamTop = rect(0, 48, W, 70, '#f1f2f5') + text(22, 92, '‹', 38, '#2468b5') + face(76, 83, '?', '#6c7380') + text(116, 90, 'Unknown number', 20, '#1b1f27', 'start', 700) +
+    [71, 83, 95].map((y) => circle(360, y, 3.5, '#1b1f27')).join('');
+  const scamText = rect(20, 146, 312, 172, '#e7e9ee', 22) + text(40, 182, 'Your package is stuck!', 19) + text(40, 212, 'Pay $1.99 in the next hour', 19) + text(40, 242, 'or we will throw it away.', 19) +
+    text(40, 286, 'Tap here to pay now', 19, '#2468b5', 'start', 700) + rect(40, 292, 178, 2, '#2468b5');
+  const scamOpen = screen('#fff', scamTop + scamText);
+  const scamMenu = screen('#fff', scamTop + scamText + rect(130, 122, 244, 172, '#fff', 14) + `<rect x="130" y="122" width="244" height="172" rx="14" fill="none" stroke="#7b8290" stroke-width="2"/>` +
+    text(152, 160, 'Search', 20) + rect(130, 179, 244, 1, '#c9cdd5') + text(152, 217, 'Quiet', 20) + rect(130, 236, 244, 1, '#c9cdd5') + text(152, 274, 'Block number', 20, '#b32222', 'start', 700));
+  const scamSure = screen('#8d929c', rect(42, 268, 306, 222, '#fff', 20) + text(195, 314, 'Block this number?', 21, '#1b1f27', 'middle', 700) +
+    text(195, 346, 'They will not be able', 17, '#565d6a', 'middle') + text(195, 369, 'to text you again.', 17, '#565d6a', 'middle') + rect(42, 402, 306, 1, '#c9cdd5') + rect(195, 402, 1, 88, '#c9cdd5') +
+    text(118, 453, 'Cancel', 19, '#2468b5', 'middle') + text(272, 453, 'Block', 21, '#b32222', 'middle', 700));
+
   const settingsRows = (title, rows) => screen('#eef0f4', heading(title) + rows.map(([name, color], i) => {
     const y = 126 + i * 76;
     return rect(16, y, 358, 66, '#fff', 12) + rect(32, y + 17, 32, 32, color, 8) + text(80, y + 40, name, 20) + text(346, y + 42, '›', 28, '#7b8290');
@@ -128,6 +148,15 @@
         { img: settingsRows('Settings', [['Wi-Fi', '#2468b5'], ['Sounds', '#c62f2f'], ['Screen and text', '#6a4fb3'], ['Battery', '#2c9c4b'], ['Privacy', '#4a5160']]), alt: 'A list of settings', say: 'Tap Screen and text.', hint: 'It has a purple square beside it.', box: settingsBox(2) },
         { img: settingsRows('Screen and text', [['Brightness', '#b87a14'], ['Dark mode', '#1b1f27'], ['Text size', '#6a4fb3'], ['Bold text', '#4a5160']]), alt: 'A list of choices for the screen', say: 'Tap Text size.', hint: 'It is below Dark mode.', box: settingsBox(2) },
         { img: slider, alt: 'A slider with a small letter A on the left and a big letter A on the right', say: 'Tap the big letter A to make words bigger.', hint: 'There are two letter As. Pick the bigger one.', box: box(304, 540, 70, 90) },
+      ],
+    },
+    {
+      id: 'ready-scam', title: 'Block a scam text', ready: true,
+      steps: [
+        { img: scamList, alt: 'A list of texts, with one from an unknown number', say: 'A stranger texted you. Tap Unknown number to look.', hint: 'It has a gray circle with a question mark.', box: box(0, 206, 390, 90) },
+        { img: scamOpen, alt: 'A text from an unknown number that asks for money and has a link', say: 'This is a scam, so skip the link. Tap the three dots.', hint: 'The dots are in the top right corner. Scams rush you and ask for money.', box: box(334, 54, 52, 58) },
+        { img: scamMenu, alt: 'A small menu with the choices Search, Quiet and Block number', say: 'Tap Block number.', hint: 'It is the red one, at the bottom of the menu.', box: box(130, 238, 244, 56) },
+        { img: scamSure, alt: 'A question asking if you want to block this number', say: 'Your phone asks if you are sure. Tap Block.', hint: 'Pick the red word on the right.', box: box(196, 402, 152, 88) },
       ],
     },
   ];
