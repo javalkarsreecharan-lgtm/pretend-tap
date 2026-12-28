@@ -162,8 +162,8 @@ const shots = process.env.SHOTS;
     check(`${size}: lesson file opens and starts`, true);
 
     // Bad files.
-    const evil = path.join(temp, 'evil.json');
     for (const [name, words] of [['empty', ''], ['not a lesson', '{"a":1}'], ['link instead of picture', '{"app":"pretend-tap","steps":[{"img":"https://example.com/a.png","say":"x"}]}']]) {
+      const evil = path.join(temp, `${size} ${name}.json`); // Both sizes run at once, so each needs its own file.
       fs.writeFileSync(evil, words);
       await page.goto(url + '#/');
       await page.locator('.own').waitFor();
