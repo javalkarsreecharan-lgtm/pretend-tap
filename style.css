@@ -68,26 +68,20 @@ button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); 
 .lead { font-size: 1.2rem; max-width: 34em; }
 .chooser { display: grid; gap: 18px; justify-items: center; text-align: center; padding-top: 12px; }
 .squares { display: grid; grid-template-columns: repeat(2, minmax(0, 400px)); gap: clamp(12px, 3vw, 36px); width: 100%; justify-content: center; }
-.square { aspect-ratio: 1; position: relative; overflow: hidden; border-radius: clamp(22px, 5vw, 44px); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; color: #fff; text-decoration: none; padding: 0 10px clamp(10px, 3vw, 24px); border: 5px solid var(--ink); box-shadow: 0 9px 0 var(--ink); transition: transform 0.15s, box-shadow 0.15s; }
-.square.apple { background: var(--deep); }
-.square.android { background: var(--red); }
-.square:hover { box-shadow: 0 14px 0 var(--ink); }
-.square:active { box-shadow: 0 2px 0 var(--ink); }
-.square .name { position: relative; font-weight: 700; font-size: clamp(1.5rem, 6vw, 3.2rem); line-height: 1.15; }
-.square .kind { position: relative; font-size: clamp(0.8rem, 2.2vw, 1.1rem); line-height: 1.25; min-height: 2.5em; }
-/* Only the picture floats. The button itself stays still, so it is easy to tap. */
-.peek { animation: float 5s ease-in-out infinite; position: absolute; top: 9%; left: 50%; width: 46%; height: 48%; overflow: hidden; transform: translateX(-50%); border: 4px solid var(--ink); border-bottom: 0; border-radius: 14% 14% 0 0 / 13% 13% 0 0; background: var(--ink); }
-.android .peek { animation-delay: -2.5s; }
-.peek img { width: 100%; display: block; }
-.square::after { content: ''; position: absolute; inset: 57% 0 0; background: inherit; }
-.square .name, .square .kind { z-index: 1; }
-@keyframes float { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 12px); } }
+.square { aspect-ratio: 1; position: relative; overflow: hidden; border-radius: clamp(28px, 5vw, 52px); display: flex; flex-direction: column; align-items: center; color: #fff; text-decoration: none; padding: clamp(14px, 2.6vw, 30px) 12px 0; transition: transform 0.2s, box-shadow 0.2s; }
+.square.apple { background: radial-gradient(circle at 50% 105%, #7fc0ff 0, transparent 58%), linear-gradient(160deg, #1b62bd, #0a3678); box-shadow: 0 8px 0 #072a60, 0 26px 40px rgb(10 54 120 / 0.35); }
+.square.android { background: radial-gradient(circle at 50% 105%, #ffa48c 0, transparent 58%), linear-gradient(160deg, #d63838, #9c1a26); box-shadow: 0 8px 0 #77101b, 0 26px 40px rgb(150 26 38 / 0.35); }
+.square:active { transform: translateY(6px); box-shadow: 0 2px 0 var(--ink); }
+.square .name { font-weight: 700; font-size: clamp(1.7rem, 5vw, 3.2rem); line-height: 1.1; }
+.square .kind { font-size: clamp(0.85rem, 1.7vw, 1.05rem); line-height: 1.3; }
+.peek { position: absolute; top: 40%; left: 50%; width: 52%; transform: translateX(-50%) rotate(-5deg); transition: transform 0.35s cubic-bezier(.2, .8, .2, 1); }
+.android .peek { transform: translateX(-50%) rotate(5deg); }
+.square:hover .peek, .square:focus-visible .peek { transform: translate(-50%, -8%) rotate(0deg); }
 summary { font-weight: 700; color: var(--deep); cursor: pointer; min-height: 48px; display: inline-flex; align-items: center; text-decoration: underline; }
 details { max-width: 34em; }
 
 .lessons { display: grid; gap: 18px; justify-items: start; padding-top: 12px; }
 .lessons .cards { width: 100%; margin: 0; }
-.badge { justify-self: start; background: var(--red); color: #fff !important; font-weight: 700; font-size: 0.9rem; padding: 3px 12px; border-radius: 20px; }
 
 /* Lane rope */
 .rope { flex: 1; display: flex; align-items: center; gap: 5px; max-width: 360px; background: linear-gradient(var(--deep), var(--deep)) center / 100% 3px no-repeat; }
@@ -99,6 +93,8 @@ details { max-width: 34em; }
 .player { display: grid; gap: 10px; justify-items: center; }
 .coach { width: 100%; max-width: 560px; display: grid; gap: 8px; }
 .lane { display: flex; align-items: center; gap: 12px; }
+button, .button { box-shadow: 0 3px 0 rgb(15 76 156 / 0.25); }
+.quiet, .spot { box-shadow: none; }
 .leave { min-height: 44px; display: inline-flex; align-items: center; color: var(--deep); font-weight: 700; }
 .count { color: var(--soft); font-size: 0.95rem; white-space: nowrap; }
 .say { font-size: clamp(1.35rem, 4.5vw, 2.3rem); }
@@ -113,10 +109,20 @@ details { max-width: 34em; }
 @keyframes sway { 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
 .tools button { padding: 8px 14px; font-size: 0.95rem; }
 
-.phone { position: relative; width: fit-content; max-width: 100%; border: 6px solid var(--ink); border-radius: 22px; overflow: hidden; background: var(--ink); cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
-.phone.apple { border-radius: 40px; }
-.phone.android { border-radius: 28px; }
-.phone.still { cursor: default; }
+.phone { position: relative; display: block; width: fit-content; max-width: 100%; border: 9px solid #0b0d12; border-radius: 26px; overflow: hidden; background: #0b0d12; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.phone.apple { border-radius: 54px; }
+.phone.android { border-radius: 44px; }
+.phone.still { cursor: inherit; }
+/* The metal edge and side buttons */
+.case { position: relative; display: block; width: fit-content; max-width: 100%; padding: 4px; border-radius: 58px; background: linear-gradient(100deg, #8f98a8, #eef1f6 12%, #a9b1bf 30%, #7a8393 70%, #dfe4ec 90%, #858e9e); box-shadow: 0 0 0 1px #59616f, 0 26px 44px rgb(16 35 63 / 0.38); margin: 3px 6px; }
+.case.android { border-radius: 48px; background: linear-gradient(100deg, #2b3240, #7d8798 12%, #39414f 30%, #232936 70%, #6d7687 90%, #2b3240); }
+.case.plain { border-radius: 30px; }
+.key { position: absolute; width: 4px; height: 9%; right: -4px; top: 27%; border-radius: 0 3px 3px 0; background: linear-gradient(90deg, #7a8393, #59616f); }
+.apple > .one, .apple > .two { right: auto; left: -4px; top: 21%; height: 7.5%; border-radius: 3px 0 0 3px; }
+.apple > .two { top: 31%; }
+.android > .one { height: 6%; top: 21%; }
+.android > .two { height: 13%; top: 31%; }
+.android > .three { display: none; }
 .phone > img { display: block; max-width: 100%; width: auto; height: auto; -webkit-touch-callout: none; }
 .enter > img { animation: slide 0.35s ease-out; }
 @keyframes slide { from { transform: translateX(45%); opacity: 0.3; } }
@@ -156,9 +162,13 @@ input::placeholder { color: #5f6e84; opacity: 1; }
   /* One square above the other, so both stay large. */
   .chooser { gap: 12px; padding-top: 0; }
   .squares { grid-template-columns: clamp(200px, 31vh, 320px); gap: 20px; }
-  .square .name { font-size: 1.9rem; }
-  .square .kind { min-height: 0; font-size: 0.8rem; }
-  .square { padding-bottom: 10px; }
+  .squares { grid-template-columns: clamp(230px, 36vh, 330px); }
+  .square { padding-top: 14px; }
+  .square .name { font-size: 2.1rem; }
+  .square .kind { padding: 0 12px; }
+  .square .peek { top: 44%; }
+  .gamecard { padding: 12px 16px; gap: 14px; }
+  .gamecard img { width: 84px; }
 }
 @media (max-width: 759px) {
   .playing .top { display: none; }
@@ -181,7 +191,7 @@ input::placeholder { color: #5f6e84; opacity: 1; }
 }
 
 /* Sky, and the woman in the pool */
-body { background: linear-gradient(#bfe0fb, var(--water) 420px); }
+body { background: linear-gradient(#a9d6fb, #e6f3fe 520px); }
 .sky { display: none; position: absolute; inset: 0 0 auto; height: 460px; z-index: -2; overflow: hidden; }
 .sky i { position: absolute; top: 120px; left: 2%; width: 190px; height: 72px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -8 190 72'%3E%3Cpath d='M30 62a24 24 0 0 1 4-47 40 40 0 0 1 70-2 30 30 0 0 1 46 18 17 17 0 0 1 8 31z' fill='%23fff'/%3E%3C/svg%3E") no-repeat; animation: cloud 14s ease-in-out infinite alternate; }
 .sky i + i { top: 250px; left: auto; right: 0; animation-duration: 19s; }
@@ -194,19 +204,22 @@ body { background: linear-gradient(#bfe0fb, var(--water) 420px); }
 .home footer { margin-top: 150px; }
 @keyframes bob { 0%, 100% { transform: rotate(-2deg); } 50% { transform: translateY(12px) rotate(2deg); } }
 
-.gamecard { width: 100%; max-width: 836px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 20px; padding: 16px 22px; margin-top: 6px; background: #ffd34d; color: var(--ink); text-decoration: none; border: 5px solid var(--ink); border-radius: 26px; box-shadow: 0 7px 0 var(--ink); transition: transform 0.15s, box-shadow 0.15s; }
-.gamecard:hover { box-shadow: 0 11px 0 var(--ink); }
-.gamecard:active { box-shadow: 0 2px 0 var(--ink); }
-.gamename { font-weight: 700; font-size: 1.6rem; line-height: 1.3; }
+.gamecard { width: 100%; max-width: 836px; display: flex; align-items: center; justify-content: center; gap: 24px; padding: 12px 26px; margin-top: 10px; background: linear-gradient(170deg, #ffe07a, #ffc62e); color: var(--ink); text-decoration: none; border-radius: 30px; box-shadow: 0 7px 0 #c98f0c, 0 20px 30px rgb(150 105 10 / 0.25); transition: transform 0.15s, box-shadow 0.15s; text-align: left; }
+.gamecard img { width: 112px; flex: none; }
+.gamecard:active { transform: translateY(5px); box-shadow: 0 2px 0 #c98f0c; }
+.gamename { display: block; font-weight: 700; font-size: 1.7rem; line-height: 1.3; }
 .race { width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
 .race .rope { flex: 1 1 260px; }
 
 /* The pretend phone, made to feel real */
-.player .phone, .end .phone { box-shadow: 0 0 0 3px #7c8ba3, 0 22px 44px rgb(16 35 63 / 0.35); margin: 3px; background-size: 100% 100%; }
+.player .phone { background-size: 100% 100%; }
 .knob { position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); z-index: 3; cursor: grab; touch-action: none; transition: left 0.25s; }
+/* Wait for the new screen to slide in first. */
+.knob { animation: appear 0.2s 0.3s backwards; }
+@keyframes appear { from { opacity: 0; } }
 .knob.held { cursor: grabbing; transition: none; }
 .knob img { width: 100%; height: 100%; display: block; pointer-events: none; }
-.knob::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 3px solid #fff; animation: pulse 1.6s ease-out infinite; pointer-events: none; }
+.knob::after { content: ''; position: absolute; inset: 6%; border-radius: 50%; border: 3px solid #fff; animation: pulse 1.6s ease-out infinite; pointer-events: none; }
 .held::after { display: none; }
 @keyframes pulse { from { transform: scale(0.9); opacity: 0.9; } to { transform: scale(1.7); opacity: 0; } }
 .ripple { position: absolute; width: 70px; height: 70px; border-radius: 50%; border: 5px solid var(--deep); background: rgb(255 255 255 / 0.5); pointer-events: none; z-index: 2; }
@@ -227,6 +240,32 @@ body { background: linear-gradient(#bfe0fb, var(--water) 420px); }
 .choices .scam { background: var(--red); }
 .rules { background: var(--tile); border-radius: 20px; padding: 24px 28px; max-width: 440px; display: grid; gap: 12px; }
 .rules ol { margin: 0; padding-left: 1.3em; display: grid; gap: 10px; font-size: 1.15rem; }
+
+/* Ready-made lessons */
+.picks { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 26px; }
+.pick a { position: relative; display: block; border-radius: 34px; overflow: hidden; color: var(--ink); text-decoration: none; background: #fff; box-shadow: 0 14px 28px rgb(16 35 63 / 0.16); transition: transform 0.2s, box-shadow 0.2s; }
+.pick a:hover { transform: translateY(-4px); box-shadow: 0 22px 36px rgb(16 35 63 / 0.22); }
+.pick a:active { transform: translateY(2px); }
+.window { display: block; position: relative; height: 230px; overflow: hidden; }
+.window .case { position: absolute; left: 50%; top: 30px; width: 216px; margin: 0; transform: translateX(-50%); transition: transform 0.35s cubic-bezier(.2, .8, .2, 1); }
+.pick a:hover .case { transform: translate(-50%, -12px); }
+.window .phone, .peek .phone { border-width: 6px; width: 100%; }
+.window .phone > img, .peek .phone > img { width: 100%; }
+.window .case.apple, .peek .case.apple { border-radius: 40px; }
+.window .case.android, .peek .case.android { border-radius: 34px; }
+.window .phone.apple, .peek .phone.apple { border-radius: 36px; }
+.window .phone.android, .peek .phone.android { border-radius: 30px; }
+.peek .case { width: 100%; margin: 0; }
+.tint0 .window { background: linear-gradient(160deg, #a8d8ff, #3d8be0); }
+.tint1 .window { background: linear-gradient(160deg, #ffc4d4, #d6567f); }
+.tint2 .window { background: linear-gradient(160deg, #ffe39a, #eda52f); }
+.tint3 .window { background: linear-gradient(160deg, #bfeecb, #3ba567); }
+.tint4 .window { background: linear-gradient(160deg, #d6ccff, #7a62cf); }
+.tint5 .window { background: linear-gradient(160deg, #ffc9b5, #d8503a); }
+.about { position: relative; display: grid; gap: 2px; padding: 16px 22px 20px; background: #fff; }
+.about strong { font-size: 1.5rem; line-height: 1.25; }
+.about span { color: var(--soft); }
+.tick { position: absolute; top: 14px; right: 14px; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: #17803f; color: #fff; border: 4px solid #fff; font-size: 1.4rem; font-weight: 700; }
 
 /* Certificate */
 .prize { display: grid; gap: 14px; justify-items: start; padding-top: 12px; }

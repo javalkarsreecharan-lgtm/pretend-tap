@@ -76,7 +76,7 @@ const shots = process.env.SHOTS;
     check(`${size}: can pick and switch phones`, true);
     for (let n = 0; n < 12; n += 1) {
       await page.goto(url + (n < 6 ? '#/apple' : '#/android'));
-      await page.locator('.card').nth(n % 6).getByRole('link').click();
+      await page.locator('.pick a').nth(n % 6).click();
       const steps = await page.evaluate((i) => PT.readyLessons[i].steps.map((s) => ({ ...s.box, slide: Boolean(s.slide), keys: s.type && s.type.keys })), n);
       for (let i = 0; i < steps.length; i += 1) {
         await page.getByText(`Step ${i + 1} of ${steps.length}`).waitFor();
@@ -96,7 +96,7 @@ const shots = process.env.SHOTS;
     await shot('end');
     await page.getByRole('link', { name: 'Pick another lesson' }).click();
     await page.getByText('You finished them all. Great work!').waitFor();
-    check(`${size}: finished lessons get a badge`, (await page.locator('.badge').count()) === 6);
+    check(`${size}: finished lessons get a badge`, (await page.locator('.tick').count()) === 6);
     await shot('lessons');
 
     // The certificate.
@@ -169,6 +169,7 @@ const shots = process.env.SHOTS;
     await page.goto(url + '#/play/apple-text');
     await page.getByText('Step 1 of 5').waitFor();
     await page.locator('.phone > img').evaluate((im) => im.decode());
+    check(`${size}: the right spot is not given away`, await page.locator('.spot').evaluate((b) => getComputedStyle(b).boxShadow === 'none' && getComputedStyle(b).borderTopWidth === '0px'));
     await tapAt(0.1, 0.1);
     check(`${size}: wrong tap says where to look`, /lower down and more to the right/.test(await page.locator('.bubble').textContent()));
     await tapAt(0.1, 0.1);

@@ -44,7 +44,7 @@
     const beside = matchMedia('(min-width: 760px)').matches;
     const top = beside ? document.querySelector('.player').getBoundingClientRect().top + window.scrollY + 12
       : phone.getBoundingClientRect().top + window.scrollY;
-    phone.firstChild.style.maxHeight = Math.max(320, window.innerHeight - top - 28) + 'px';
+    phone.firstChild.style.maxHeight = Math.max(320, window.innerHeight - top - 46) + 'px';
   }
   window.addEventListener('resize', fitPicture);
   document.fonts.ready.then(fitPicture);
@@ -52,6 +52,10 @@
   const bob = (mood) => el('img', { className: 'bob ' + mood, src: 'bob.svg', alt: '' });
   PT.bob = bob;
   PT.rope = rope;
+
+  // A phone body around the screen: metal edge and side buttons.
+  PT.phoneCase = (kind, screen) => el('div', { className: 'case ' + (kind || 'plain') },
+    kind && el('i', { className: 'key one' }), kind && el('i', { className: 'key two' }), kind && el('i', { className: 'key three' }), screen);
 
   // How the next screen comes in: an app grows out of its icon, a page slides in.
   function moveIn(picture, how, from) {
@@ -136,7 +140,7 @@
     let locked = false;
     let lastPicture = '';
 
-    function showStep() {
+    function showStep(praise) {
       const step = lesson.steps[index];
       const { slide, type } = step;
       let box = type ? type.keys[0] : step.box;
@@ -145,7 +149,7 @@
       misses = 0;
       locked = false;
       const say = el('h1', { className: 'say', tabIndex: -1 }, step.say);
-      const note = el('p', { className: 'bubble', role: 'status' }, index ? 'Next one. Take your time.' : 'Hi, I am Bob! You can\'t break anything here.');
+      const note = el('p', { className: 'bubble', role: 'status' }, index ? (praise || '') + ' Here is the next one.' : 'Hi, I am Bob! You can\'t break anything here.');
       const helper = bob('');
       const picture = el('img', { src: step.img, alt: step.alt || 'Picture of the phone screen', draggable: false });
       const spot = el('button', { type: 'button', className: 'spot', 'aria-label': 'The right spot' });
@@ -171,7 +175,8 @@
         PT.sound(step.shutter ? 'shutter' : 'yes');
         phone.classList.remove('show');
         phone.classList.add('yes');
-        talk(['Yes, that is it!', 'You got it!', 'Just right!'][index % 3], 'happy');
+        const praise = ['Yes, that is it!', 'You got it!', 'Just right!'][index % 3];
+        talk(praise, 'happy');
         const frame = phone.getBoundingClientRect();
         const r = spot.getBoundingClientRect();
         const known = event && event.detail > 0;
@@ -185,9 +190,9 @@
         setTimeout(() => {
           if (!phone.isConnected) return; // They left the lesson.
           index += 1;
-          if (index < total) showStep();
+          if (index < total) showStep(praise);
           else showEnd();
-        }, 900);
+        }, step.shutter ? 900 : 700);
       }
 
       // Spelling a word: one key at a time.
@@ -244,8 +249,8 @@
           el('div', { className: 'row tools' },
             'speechSynthesis' in window && el('button', { type: 'button', onclick: () => speak(step.say) }, 'Read aloud'),
             el('button', { type: 'button', onclick: () => { if (!locked) showSpot(); } }, 'Show me'),
-            index > 0 && el('button', { type: 'button', onclick: () => { if (!locked) { PT.stopRinging(); index -= 1; showStep(); } } }, 'Back'))),
-        phone));
+            index > 0 && el('button', { type: 'button', onclick: () => { if (!locked) { PT.stopRinging(); index -= 1; showStep(''); } } }, 'Back'))),
+        PT.phoneCase(lesson.phone, phone)));
       window.scrollTo(0, 0);
       fitPicture();
       say.focus({ preventScroll: true });
@@ -268,9 +273,9 @@
             prize ? el('a', { className: 'button main', href: '#/prize/' + lesson.phone }, 'Get your certificate')
               : others.length > 0 && el('a', { className: 'button main', href: '#/play/' + others[0].id }, 'Next: ' + others[0].title),
             el('a', { className: 'button', href: homePage }, 'Pick another lesson'),
-            el('button', { type: 'button', onclick: () => { index = 0; showStep(); } }, 'Practice again')),
+            el('button', { type: 'button', onclick: () => { index = 0; showStep(''); } }, 'Practice again')),
           lesson.phone && el('p', { className: 'small' }, PT.phones[lesson.phone].note)),
-        last && el('div', { className: 'phone still ' + lesson.phone }, last)));
+        last && PT.phoneCase(lesson.phone, el('div', { className: 'phone still ' + lesson.phone }, last))));
       window.scrollTo(0, 0);
       PT.splash(party, 70, 90, 26, 190);
       title.focus({ preventScroll: true });
@@ -286,6 +291,6 @@
       })(0);
     }
 
-    showStep();
+    showStep('');
   };
 })();

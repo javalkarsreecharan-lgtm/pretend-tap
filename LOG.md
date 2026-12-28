@@ -32,4 +32,13 @@
 **Broke, then fixed:**
 - Clouds floated behind the words and made them hard to read. They now stay at the sides of the first page.
 
+**Night**
+
+**Sreecharan decided:** okay, but make it 100 times better.
+
+**AI (Claude) did:** looked at real screenshots, then redrew every pretend screen: home screens, messages, keyboard, calls, camera and settings. Put the screens in a metal phone body. Rebuilt the first page and the lesson list.
+
+**Broke, then fixed:**
+- Some buttons were in the wrong place, such as hanging up a video call and the Android text size bar. They now match the screenshots.
+
 **Next:** try it on a real iPhone and a real Android phone.

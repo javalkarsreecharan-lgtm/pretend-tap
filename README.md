@@ -63,11 +63,11 @@ Looked up on December 28, 2026. They were read, not tried on real phones yet.
 - Android video call: [Android Help](https://support.google.com/android/answer/14103893?hl=en)
 - Android text size: [AT&T, Pixel 10 Pro](https://www.att.com/device-support/article/140250/google/pixel-10-pro/)
 - Android answering a call: [Google Phone Help](https://support.google.com/phoneapp/answer/2811745?hl=en)
-- iPhone answering a locked phone: [Engadget](https://engadget.com/2300377/some-iphone-calls-decline-option-reason-why/)
-- Android camera buttons: [Android Authority](https://androidauthority.com/new-google-pixel-camera-interface-3371153)
+- iPhone camera, call, video call, Messages and Settings screens: Apple Support and news screenshots of iOS 26 and 27, looked at on December 28, 2026
+- Android call, camera, Messages and Settings screens: 9to5Google, Android Police and Android Authority screenshots, looked at the same day
 - Scam signs: [FTC on scam texts](https://consumer.ftc.gov/articles/how-recognize-and-report-spam-text-messages) and [FTC on surprise texts](https://consumer.ftc.gov/consumer-alerts/2025/04/unexpected-text-scam)
 
-Not confirmed by a source yet: where the buttons sit during a call on both phones, and on the iPhone camera screen. Check these on real phones.
+The screens are redrawn by us and made simpler. They have not been compared with phones in our hands yet.
 
 iPhone and FaceTime are Apple trademarks. Android and Google Pixel are Google trademarks. This project is not connected to either company.
 
