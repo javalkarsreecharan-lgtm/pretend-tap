@@ -65,6 +65,15 @@
     },
   };
 
+  // Remember which ready-made lessons were finished, for the badges.
+  const DONE = 'pretend-tap-done';
+  PT.doneList = () => {
+    try { return JSON.parse(localStorage.getItem(DONE)) || []; } catch (error) { return []; }
+  };
+  PT.markDone = (id) => {
+    try { localStorage.setItem(DONE, JSON.stringify([...new Set([...PT.doneList(), id])])); } catch (error) { /* No badge then. */ }
+  };
+
   // A step is finished when it has words and a tap spot.
   PT.stepDone = (step) => Boolean(step.say.trim() && step.box);
   PT.lessonDone = (lesson) => lesson.steps.length > 0 && lesson.steps.every(PT.stepDone);

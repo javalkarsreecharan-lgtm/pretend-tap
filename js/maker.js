@@ -210,7 +210,7 @@
         saveSoon();
       };
 
-      return el('li', {},
+      const row = el('li', {},
         el('div', {}, phone),
         el('div', { className: 'fields' },
           el('h2', {}, 'Step ' + (i + 1)),
@@ -221,6 +221,11 @@
             i > 0 && el('button', { type: 'button', className: 'quiet', onclick: () => swap(i - 1) }, 'Move up'),
             i < lesson.steps.length - 1 && el('button', { type: 'button', className: 'quiet', onclick: () => swap(i + 1) }, 'Move down'),
             PT.sureButton('Remove step', () => { lesson.steps.splice(i, 1); drawSteps(); saveSoon(); }))));
+      // A wide picture gets half of the row, so nothing is squeezed.
+      const measure = () => row.classList.toggle('wide', picture.naturalWidth > picture.naturalHeight);
+      picture.addEventListener('load', measure);
+      measure();
+      return row;
     }
 
     function drawSteps() {

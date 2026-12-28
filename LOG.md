@@ -11,4 +11,16 @@
 **Broke, then fixed:**
 - On a small phone the picture ran off the bottom, so the last tap spot was hidden. The picture now sizes itself to the space left.
 
-**Next:** Sree tries it and picks what to change. 
+**Later the same day**
+
+**Sree decided:** two big square buttons on the first page, Apple or Android; make it much cooler but still easy for older people; a new logo with an older person and a phone; code public, then private, then public again.
+
+**Sree found:** with a wide photo, the words in a homemade lesson were squeezed to one letter per line.
+
+**AI (Claude) did:** looked up the steps for both phones, drew 8 lessons, added Bob the helper, the water, splashes and badges, and drew the logo.
+
+**Broke, then fixed:**
+- The squeezed words. The text side now always keeps enough room. Tests now try wide, very tall and tiny pictures.
+- The two big buttons bobbed up and down, which made them hard to press. Now only the picture inside moves.
+
+**Next:** try it on a real iPhone and a real Android phone.

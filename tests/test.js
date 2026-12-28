@@ -38,25 +38,31 @@ const shots = process.env.SHOTS;
     const shot = (name) => shots && page.screenshot({ path: path.join(shots, `${size}-${name}.png`), fullPage: true });
     const noSideScroll = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
     const tapAt = async (fx, fy) => {
-      const r = await page.locator('.phone img').boundingBox();
+      const r = await page.locator('.phone > img').boundingBox();
       const [x, y] = [r.x + r.width * fx, r.y + r.height * fy];
       return touch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y);
     };
 
     await page.goto(url);
-    await page.waitForSelector('.card');
-    check(`${size}: four ready lessons`, (await page.locator('.card').count()) === 4);
+    await page.waitForSelector('.square');
+    const squares = await page.locator('.square').evaluateAll((all) => all.map((s) => [s.offsetWidth, s.offsetHeight]));
+    check(`${size}: two big square buttons`, squares.length === 2 && squares.every(([w, h]) => Math.abs(w - h) < 3 && w > 140));
     check(`${size}: home has no sideways scroll`, await noSideScroll());
     await shot('home');
 
     // Finish every ready-made lesson with taps in the right place.
-    for (let n = 0; n < 4; n += 1) {
-      await page.goto(url + '#/');
-      await page.locator('.card').nth(n).getByRole('link').click();
+    await page.locator('.square.apple').click();
+    await page.getByRole('heading', { name: 'Practice on an iPhone' }).waitFor();
+    await page.getByRole('link', { name: 'Switch to Android' }).click();
+    await page.getByRole('heading', { name: 'Practice on an Android' }).waitFor();
+    check(`${size}: can pick and switch phones`, true);
+    for (let n = 0; n < 8; n += 1) {
+      await page.goto(url + (n < 4 ? '#/apple' : '#/android'));
+      await page.locator('.card').nth(n % 4).getByRole('link').click();
       const steps = await page.evaluate((i) => PT.readyLessons[i].steps.map((s) => s.box), n);
       for (let i = 0; i < steps.length; i += 1) {
-        await page.getByText(`step ${i + 1} of ${steps.length}`).waitFor();
-        await page.locator('.phone img').evaluate((im) => im.decode());
+        await page.getByText(`Step ${i + 1} of ${steps.length}`).waitFor();
+        await page.locator('.phone > img').evaluate((im) => im.decode());
         if (i === 0) {
           const r = await page.locator('.phone').boundingBox();
           check(`${size}: lesson ${n + 1} picture fits on screen`, r.y + r.height <= viewport.height + 1);
@@ -67,31 +73,36 @@ const shots = process.env.SHOTS;
       await page.getByRole('heading', { name: 'You did it!' }).waitFor();
       check(`${size}: lesson ${n + 1} can be finished`, true);
     }
+    await page.waitForTimeout(1500);
     await shot('end');
+    await page.getByRole('link', { name: 'Pick another lesson' }).click();
+    await page.getByText('You finished them all').waitFor();
+    check(`${size}: finished lessons get a badge`, (await page.locator('.badge').count()) === 4);
+    await shot('lessons');
 
     // Wrong taps.
-    await page.goto(url + '#/play/ready-text');
-    await page.getByText('step 1 of 4').waitFor();
-    await page.locator('.phone img').evaluate((im) => im.decode());
-    await tapAt(0.9, 0.9);
-    check(`${size}: wrong tap says where to look`, /higher up and more to the left/.test(await page.locator('.note').textContent()));
-    await tapAt(0.9, 0.9);
-    check(`${size}: second wrong tap gives the hint`, /speech bubble/.test(await page.locator('.note').textContent()));
-    await tapAt(0.9, 0.9);
+    await page.goto(url + '#/play/apple-text');
+    await page.getByText('Step 1 of 4').waitFor();
+    await page.locator('.phone > img').evaluate((im) => im.decode());
+    await tapAt(0.1, 0.1);
+    check(`${size}: wrong tap says where to look`, /lower down and more to the right/.test(await page.locator('.bubble').textContent()));
+    await tapAt(0.1, 0.1);
+    check(`${size}: second wrong tap gives the hint`, /speech bubble/.test(await page.locator('.bubble').textContent()));
+    await tapAt(0.1, 0.1);
     check(`${size}: third wrong tap shows the spot`, (await page.locator('.phone.show').count()) === 1);
     await shot('show');
-    check(`${size}: wrong taps never move on`, await page.getByText('step 1 of 4').isVisible());
+    check(`${size}: wrong taps never move on`, await page.getByText('Step 1 of 4').isVisible());
     const b = await page.evaluate(() => PT.readyLessons[0].steps[0].box);
     await tapAt(b.x + b.w / 2, b.y + b.h / 2);
     await tapAt(b.x + b.w / 2, b.y + b.h / 2);
-    await page.getByText('step 2 of 4').waitFor();
+    await page.getByText('Step 2 of 4').waitFor();
     await page.waitForTimeout(1200);
-    check(`${size}: double tap moves one step only`, await page.getByText('step 2 of 4').isVisible());
+    check(`${size}: double tap moves one step only`, await page.getByText('Step 2 of 4').isVisible());
 
     // Keyboard only.
     await page.locator('.spot').focus();
     await page.keyboard.press('Enter');
-    await page.getByText('step 3 of 4').waitFor();
+    await page.getByText('Step 3 of 4').waitFor();
     check(`${size}: works with only the keyboard`, true);
 
     // Make a lesson.
@@ -123,7 +134,7 @@ const shots = process.env.SHOTS;
     await one.getByRole('button', { name: 'Cover private info' }).click();
     const oldPic = await one.locator('img').getAttribute('src');
     await one.locator('.phone').scrollIntoViewIfNeeded();
-    const r = await one.locator('.phone img').boundingBox();
+    const r = await one.locator('.phone > img').boundingBox();
     await page.mouse.move(r.x + 20, r.y + 20);
     await page.mouse.down();
     await page.mouse.move(r.x + 120, r.y + 60, { steps: 4 });
@@ -146,27 +157,51 @@ const shots = process.env.SHOTS;
     const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Get lesson file' }).click()]);
     const file = path.join(temp, size + '.json');
     await download.saveAs(file);
-    await page.goto(url + '#/');
+    await page.goto(url + '#/mine');
     await page.getByRole('heading', { name: 'My <b>test</b> lesson' }).waitFor();
     await page.reload();
     await page.getByRole('heading', { name: 'My <b>test</b> lesson' }).waitFor();
     check(`${size}: lesson is still there after reload`, true);
     await shot('home-own');
     await page.getByRole('button', { name: 'Remove' }).click();
-    check(`${size}: one tap on Remove does not remove`, (await page.locator('.card').count()) === 5);
+    check(`${size}: one tap on Remove does not remove`, (await page.locator('.card').count()) === 1);
     await page.getByRole('button', { name: 'Tap again to remove' }).click();
-    await page.waitForFunction(() => document.querySelectorAll('.card').length === 4);
+    await page.waitForFunction(() => document.querySelectorAll('.card').length === 0);
     check(`${size}: second tap removes`, true);
     await page.locator('input[type=file]').setInputFiles(file);
-    await page.getByText('step 1 of 2').waitFor();
+    await page.getByText('Step 1 of 2').waitFor();
     check(`${size}: lesson file opens and starts`, true);
+
+    // A wide photo and a very small picture must not squeeze the words.
+    for (const [shapeName, w, h] of [['wide', 1600, 1000], ['very tall', 400, 2400], ['tiny', 40, 40]]) {
+      const id = await page.evaluate(async ([pw, ph]) => {
+        const c = document.createElement('canvas');
+        c.width = pw; c.height = ph;
+        const pen = c.getContext('2d');
+        pen.fillStyle = '#7a9'; pen.fillRect(0, 0, pw, ph);
+        const lesson = { id: 'shape' + pw, title: 'Shape', steps: [{ img: c.toDataURL('image/jpeg'), say: 'Tap the middle of this picture.', hint: '', box: { x: 0.4, y: 0.4, w: 0.2, h: 0.2 } }] };
+        await PT.store.save(lesson);
+        return lesson.id;
+      }, [w, h]);
+      await page.goto(url + '#/play/' + id);
+      await page.getByText('Tap the middle of this picture.').waitFor();
+      await page.waitForTimeout(200);
+      const coach = await page.locator('.coach').boundingBox();
+      const button = await page.getByRole('button', { name: 'Read aloud' }).boundingBox();
+      check(`${size}: ${shapeName} picture leaves room for words`, coach.width >= 300 && button.height < 70 && await noSideScroll());
+      await shot('shape-' + shapeName.replace(' ', '-'));
+      await page.goto(url + '#/make/' + id);
+      await page.getByRole('heading', { name: 'Step 1' }).waitFor();
+      check(`${size}: ${shapeName} picture fits in the maker`, await noSideScroll());
+      await shot('make-' + shapeName.replace(' ', '-'));
+    }
 
     // Bad files.
     for (const [name, words] of [['empty', ''], ['not a lesson', '{"a":1}'], ['link instead of picture', '{"app":"pretend-tap","steps":[{"img":"https://example.com/a.png","say":"x"}]}']]) {
       const evil = path.join(temp, `${size} ${name}.json`); // Both sizes run at once, so each needs its own file.
       fs.writeFileSync(evil, words);
-      await page.goto(url + '#/');
-      await page.locator('.own').waitFor();
+      await page.goto(url + '#/mine');
+      await page.getByRole('heading', { name: 'My lessons' }).waitFor();
       await page.locator('input[type=file]').setInputFiles(evil);
       await page.getByText('That file did not open').waitFor();
       check(`${size}: bad file refused (${name})`, true);
@@ -189,14 +224,14 @@ const shots = process.env.SHOTS;
     await page.evaluate(() => navigator.serviceWorker.ready);
     await context.setOffline(true);
     await page.reload();
-    check(`${size}: opens with no internet`, await page.locator('.card').first().waitFor({ timeout: 5000 }).then(() => true, () => false));
+    check(`${size}: opens with no internet`, await page.locator('.square').first().waitFor({ timeout: 5000 }).then(() => true, () => false));
     await context.close();
   }));
 
   // Opening index.html by double click.
   const page = await browser.newPage();
-  await page.goto('file://' + path.join(ROOT, 'index.html') + '#/play/ready-text');
-  check('works by double-clicking index.html', await page.getByText('step 1 of 4').waitFor({ timeout: 5000 }).then(() => true, () => false));
+  await page.goto('file://' + path.join(ROOT, 'index.html') + '#/play/apple-text');
+  check('works by double-clicking index.html', await page.getByText('Step 1 of 4').waitFor({ timeout: 5000 }).then(() => true, () => false));
 
   await browser.close();
   server.close();

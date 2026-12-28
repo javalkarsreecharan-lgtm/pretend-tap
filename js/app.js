@@ -4,20 +4,55 @@
   const main = document.getElementById('main');
 
   function card(lesson, mine) {
-    const done = PT.lessonDone(lesson);
+    const ready = PT.lessonDone(lesson);
     const name = lesson.title.trim() || 'Lesson with no name';
+    const badge = PT.doneList().includes(lesson.id);
+    const picture = lesson.ready ? lesson.steps[lesson.steps.length - 1].img : lesson.steps.length && lesson.steps[0].img;
     return el('li', { className: 'card' },
-      lesson.steps.length ? el('img', { src: lesson.steps[lesson.steps.length - 1].img, alt: '' }) : el('div', { className: 'blank' }),
+      picture ? el('img', { src: picture, alt: '' }) : el('div', { className: 'blank' }),
       el('div', {},
-        el('h3', {}, name),
-        el('p', {}, `${lesson.steps.length} ${lesson.steps.length === 1 ? 'step' : 'steps'}${done ? '' : ', not finished'}`),
+        el('h2', {}, name),
+        el('p', {}, `${lesson.steps.length} ${lesson.steps.length === 1 ? 'step' : 'steps'}${ready ? '' : ', not finished'}`),
+        badge && el('p', { className: 'badge' }, 'You did this one'),
         el('div', { className: 'row' },
-          done && el('a', { className: 'button main', href: '#/play/' + lesson.id, 'aria-label': 'Start: ' + name }, 'Start'),
+          ready && el('a', { className: 'button main', href: '#/play/' + lesson.id, 'aria-label': 'Start: ' + name }, badge ? 'Do it again' : 'Start'),
           mine && el('a', { className: 'button', href: '#/make/' + lesson.id, 'aria-label': 'Change: ' + name }, 'Change'),
           mine && PT.sureButton('Remove', async () => { await PT.store.remove(lesson.id); route(); }))));
   }
 
-  async function showHome() {
+  // First page: two big square buttons.
+  function showChooser() {
+    const title = el('h1', { tabIndex: -1 }, 'Which phone do you have?');
+    const square = (id) => {
+      const phone = PT.phones[id];
+      return el('a', { className: 'square ' + id, href: '#/' + id },
+        el('span', { className: 'peek' }, el('img', { src: phone.home, alt: '' })),
+        el('span', { className: 'name' }, phone.name),
+        el('span', { className: 'kind' }, phone.small));
+    };
+    main.replaceChildren(el('div', { className: 'chooser' }, title,
+      el('p', { className: 'lead' }, 'Practice on a pretend phone. A wrong tap can’t hurt.'),
+      el('div', { className: 'squares' }, square('apple'), square('android')),
+      el('details', {}, el('summary', {}, 'Not sure which one?'),
+        el('p', {}, 'Look at the back of the phone. An apple with a bite in it means Apple. Any other name, like Samsung or Google, almost always means Android.'))));
+    return title;
+  }
+
+  function showLessons(id) {
+    const phone = PT.phones[id];
+    const other = id === 'apple' ? 'android' : 'apple';
+    const lessons = PT.readyLessons.filter((l) => l.phone === id);
+    const count = lessons.filter((l) => PT.doneList().includes(l.id)).length;
+    const title = el('h1', { tabIndex: -1 }, id === 'apple' ? 'Practice on an iPhone' : 'Practice on an Android');
+    main.replaceChildren(el('div', { className: 'lessons' }, title,
+      el('p', { className: 'lead' }, count === lessons.length ? 'You finished them all. Great work!' : count ? `You finished ${count} of ${lessons.length}. Keep going!` : 'Pick one. Bob will help you.'),
+      el('ul', { className: 'cards' }, lessons.map((l) => card(l, false))),
+      el('p', { className: 'small' }, phone.note),
+      el('a', { className: 'button', href: '#/' + other }, `Switch to ${PT.phones[other].name}`)));
+    return title;
+  }
+
+  async function showMine() {
     let mine = [];
     let trouble = '';
     try {
@@ -26,32 +61,26 @@
       trouble = 'This browser is not letting us save lessons. The ready-made ones still work.';
     }
     const note = el('p', { className: 'note', role: 'status' }, trouble);
-    const title = el('h1', { tabIndex: -1 }, 'Practice phone apps where a wrong tap can’t hurt.');
-    main.replaceChildren(
-      el('section', { className: 'hero' }, title,
-        el('p', {}, 'These are only pictures of a phone. Tap the wrong thing and you get a hint. Nothing is sent, bought or changed.')),
-      el('h2', {}, 'Start with one of these'),
-      el('ul', { className: 'cards' }, PT.readyLessons.map((l) => card(l, false))),
-      el('section', { className: 'own' },
-        el('h2', {}, 'Lessons for your own apps'),
-        el('p', {}, 'Helping someone? Use screenshots from their phone, so practice looks like the real thing.'),
-        mine.length > 0 && el('ul', { className: 'cards' }, mine.map((l) => card(l, true))),
-        el('div', { className: 'row' },
-          el('a', { className: 'button main', href: '#/make' }, 'Make a lesson'),
-          el('label', { className: 'button file' }, 'Open a lesson file',
-            el('input', { type: 'file', accept: '.json,application/json', onchange: async (event) => {
-              const file = event.target.files[0];
-              event.target.value = '';
-              if (!file) return;
-              try {
-                const lesson = await PT.store.openFile(file);
-                location.hash = (PT.lessonDone(lesson) ? '#/play/' : '#/make/') + lesson.id;
-              } catch (error) {
-                note.className = 'note bad';
-                note.textContent = 'That file did not open. Pick a lesson file made with Pretend Tap.';
-              }
-            } }))),
-        note));
+    const title = el('h1', { tabIndex: -1 }, 'My lessons');
+    main.replaceChildren(el('div', { className: 'lessons' }, title,
+      el('p', { className: 'lead' }, 'Helping someone? Use screenshots from their phone, so practice looks like the real thing.'),
+      mine.length > 0 && el('ul', { className: 'cards' }, mine.map((l) => card(l, true))),
+      el('div', { className: 'row' },
+        el('a', { className: 'button main', href: '#/make' }, 'Make a lesson'),
+        el('label', { className: 'button file' }, 'Open a lesson file',
+          el('input', { type: 'file', accept: '.json,application/json', onchange: async (event) => {
+            const file = event.target.files[0];
+            event.target.value = '';
+            if (!file) return;
+            try {
+              const lesson = await PT.store.openFile(file);
+              location.hash = (PT.lessonDone(lesson) ? '#/play/' : '#/make/') + lesson.id;
+            } catch (error) {
+              note.className = 'note bad';
+              note.textContent = 'That file did not open. Pick a lesson file made with Pretend Tap.';
+            }
+          } }))),
+      note));
     return title;
   }
 
@@ -64,8 +93,8 @@
   function showMissing() {
     const title = el('h1', { tabIndex: -1 }, 'That lesson is not here');
     main.replaceChildren(el('div', { className: 'end' }, title,
-      el('p', {}, 'Lessons are saved only in the browser that made them. Ask for the lesson file, then open it from the first page.'),
-      el('a', { className: 'button main', href: '#/' }, 'See all lessons')));
+      el('p', {}, 'Lessons are saved only in the browser that made them. Ask for the lesson file, then open it from My lessons.'),
+      el('a', { className: 'button main', href: '#/' }, 'Go to the first page')));
     title.focus();
   }
 
@@ -87,9 +116,10 @@
     } else if (page === 'make') {
       PT.showMaker(main, { id: PT.newId(), title: '', steps: [] });
     } else {
-      const title = await showHome();
+      const title = PT.phones[page] ? showLessons(page) : page === 'mine' ? await showMine() : showChooser();
       if (!first) title.focus({ preventScroll: true });
     }
+    document.body.className = main.querySelector('.player') ? 'playing' : '';
     if (!first) window.scrollTo(0, 0);
     first = false;
   }
