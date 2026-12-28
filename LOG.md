@@ -13,9 +13,9 @@
 
 **Later the same day**
 
-**Sree decided:** two big square buttons on the first page, Apple or Android; make it much cooler but still easy for older people; a new logo with an older person and a phone; code public, then private, then public again.
+**Sreecharan decided:** two big square buttons on the first page, Apple or Android; make it much cooler but still easy for older people; a new logo with an older person and a phone; code public, then private, then public again.
 
-**Sree found:** with a wide photo, the words in a homemade lesson were squeezed to one letter per line.
+**Sreecharan found:** with a wide photo, the words in a homemade lesson were squeezed to one letter per line.
 
 **AI (Claude) did:** looked up the steps for both phones, drew 8 lessons, added Bob the helper, the water, splashes and badges, and drew the logo.
 
