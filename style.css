@@ -291,3 +291,81 @@ body { background: linear-gradient(#a9d6fb, #e6f3fe 520px); }
   .top, footer, .water, .sky, .prize > :not(canvas) { display: none; }
   .paper { max-width: none; border: 0; }
 }
+
+/* Solid phones on the first page */
+.peek { perspective: 900px; transform: translateX(-50%); }
+.square:hover .peek, .square:focus-visible .peek, .android .peek { transform: translateX(-50%); }
+.solid { position: relative; display: block; transform-style: preserve-3d; will-change: transform; }
+.solid .case { backface-visibility: hidden; box-shadow: none; }
+.solid .phone { background-size: 100% 100%; }
+.layer, .back { position: absolute; inset: 0; border-radius: 40px; background: #7a8393; }
+.solid.android .layer, .solid.android .back { border-radius: 34px; background: #343c4a; }
+.layer:nth-child(1) { transform: translateZ(-2px); }
+.layer:nth-child(2) { transform: translateZ(-4px); }
+.layer:nth-child(3) { transform: translateZ(-6px); }
+.layer:nth-child(4) { transform: translateZ(-8px); }
+.layer:nth-child(5) { transform: translateZ(-10px); }
+.layer:nth-child(6) { transform: translateZ(-12px); }
+.layer:nth-child(7) { transform: translateZ(-14px); }
+.back, .solid.android .back { transform: translateZ(-15px) rotateY(180deg); backface-visibility: hidden; background: linear-gradient(150deg, #f6d9a8, #d99a52); }
+.solid.android .back { background: linear-gradient(150deg, #bfe6d3, #4d9a83); }
+.lenses { position: absolute; left: 8%; top: 5%; width: 46%; aspect-ratio: 1; border-radius: 26%; background: rgb(255 255 255 / 0.3); }
+.lenses i { position: absolute; width: 40%; height: 40%; border-radius: 50%; left: 7%; top: 7%; background: radial-gradient(circle at 35% 35%, #7fa6e6, #0d1424 55%); border: 3px solid #59616f; }
+.lenses i + i { top: 53%; }
+.lenses i + i + i { left: 53%; top: 30%; }
+.android .lenses { width: 84%; aspect-ratio: 3.4; border-radius: 99px; }
+.android .lenses i { width: 24%; height: 82%; left: 4%; top: 9%; }
+.android .lenses i + i { left: 34%; top: 9%; }
+.android .lenses i + i + i { left: 64%; }
+.chip { position: absolute; width: 36%; left: -40%; top: 4%; transform: translateZ(46px); }
+.chip + .chip { left: auto; right: -42%; top: 17%; transform: translateZ(70px); }
+.chip + .chip + .chip { right: auto; left: -34%; top: 32%; transform: translateZ(-50px); }
+
+/* Moving from page to page */
+::view-transition { pointer-events: none; }
+:root { view-transition-name: none; } /* Only the phone flies. The page itself changes at once and can be tapped. */
+.moving main { animation: appear 0.35s; }
+::view-transition-group(flying) { animation-duration: 0.45s; animation-timing-function: cubic-bezier(.3, 1.25, .4, 1); }
+
+/* Lesson list */
+.banner { position: relative; width: 100%; display: grid; gap: 12px; padding: clamp(20px, 3.4vw, 36px); border-radius: 36px; color: #fff; }
+.banner.apple { background: radial-gradient(circle at 90% 120%, #4c9cf0 0, transparent 60%), linear-gradient(160deg, #1b62bd, #0a3678); }
+.banner.android { background: radial-gradient(circle at 90% 120%, #ee7d63 0, transparent 60%), linear-gradient(160deg, #c92f2f, #8f1622); }
+.banner .race { background: #fff; border-radius: 24px; padding: 14px 18px; }
+.banner .rope { max-width: none; }
+.group { width: 100%; display: grid; gap: 14px; margin-top: 14px; }
+.group h2 { font-size: 1.8rem; }
+.picks { gap: 22px; }
+.game-pick .window { background: linear-gradient(170deg, #ffe07a, #ffc62e); display: grid; place-items: center; }
+.game-pick .window img { width: 210px; max-width: 80%; }
+@media (min-width: 1000px) {
+  .picks { grid-template-columns: repeat(3, 1fr); }
+  .picks.four { grid-template-columns: repeat(4, 1fr); }
+  .four .window .case { width: 190px; }
+  .four .about strong { font-size: 1.35rem; }
+}
+/* On a phone each lesson is one short row, so the list stays short. */
+@media (max-width: 599px) {
+  .banner { border-radius: 28px; }
+  .banner .rope { gap: 3px; }
+  .banner .float { height: 14px; }
+  .picks { gap: 14px; }
+  .pick a { display: grid; grid-template-columns: 118px 1fr; align-items: center; border-radius: 26px; }
+  .window { height: 122px; }
+  .window .case { width: 88px; top: 14px; padding: 2px; }
+  .window .phone { border-width: 3px; }
+  .window .case.apple, .window .phone.apple, .window .case.android, .window .phone.android { border-radius: 16px; }
+  .about { padding: 10px 62px 10px 16px; }
+  .about strong { font-size: 1.25rem; }
+  .tick { top: calc(50% - 22px); width: 44px; height: 44px; }
+}
+
+/* The dark page and its flashlight */
+.dark { position: fixed; inset: 0; z-index: -1; background: #050b1c; opacity: 0; visibility: hidden; transition: opacity 0.5s, visibility 0.5s; pointer-events: none; }
+.beam { position: absolute; inset: 0; background: #7d6a35; -webkit-mask: radial-gradient(circle 250px at var(--x) var(--y), #000 30%, rgb(0 0 0 / 0.55) 65%, transparent); mask: radial-gradient(circle 250px at var(--x) var(--y), #000 30%, rgb(0 0 0 / 0.55) 65%, transparent); }
+.beam img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.night .dark { opacity: 1; visibility: visible; }
+.night :is(.say, .count, .leave, .top a, footer, .quiet) { color: #fff; }
+.night .player .case { box-shadow: 0 0 0 1px #59616f, 0 0 60px 18px rgb(255 226 150 / 0.65), 0 0 190px 70px rgb(255 206 110 / 0.4); }
+.night .coach { position: relative; z-index: 1; } /* The glow stays behind the words. */
+.pick a { height: 100%; background: #fff; }

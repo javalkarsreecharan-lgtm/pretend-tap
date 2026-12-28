@@ -41,4 +41,14 @@
 **Broke, then fixed:**
 - Some buttons were in the wrong place, such as hanging up a video call and the Android text size bar. They now match the screenshots.
 
+**Late night**
+
+**Sreecharan decided:** more lessons, and much cooler.
+
+**AI (Claude) did:** picked and built six more lessons for each phone (flashlight, alarm, louder ring, Wi-Fi, send a photo, close a fake warning) after looking at real screenshots. Sorted all 12 into three groups. Added two big moments: solid phones that spin on the first page and fly into the lesson, and a flashlight that lights up the dark page.
+
+**Broke, then fixed:**
+- Taps did nothing for half a second while a page was changing. Now only the flying phone waits.
+- Changing pages very fast could show the wrong page. Now they wait in line.
+
 **Next:** try it on a real iPhone and a real Android phone.

@@ -1,10 +1,11 @@
-// The ready-made lessons: the same four jobs on both kinds of phone.
+// The ready-made lessons: the same twelve jobs on both kinds of phone.
 // The steps were checked on December 28, 2026. Sources are in README.md.
 (function () {
   const d = PT.draw;
   const { box } = d;
   // extra can hold: move (how the screen comes in), type (spell a word),
-  // slide (drag something), ring, shutter.
+  // slide (drag something), ring, shutter, sound,
+  // light (the page goes dark).
   const step = (img, spot, say, hint, alt, extra) => ({ img, box: spot, say, hint, alt, ...extra });
   const ZOOM = { move: 'zoom' }; // An app opens from its icon.
   const STAY = { move: 'stay' }; // Same page, something changed.
@@ -53,6 +54,115 @@
     ],
     after: d.photo(phone), result: 'You took a photo of Biscuit.',
   });
+
+  // ---- The newer lessons. Each one makes a lesson for either phone. ----
+  const NIGHT = { light: true }; // The whole web page goes dark and the flashlight shines on it.
+  const light = (phone) => {
+    const { from, to } = phone === 'apple' ? { from: d.at(330, 42), to: d.at(330, 330) } : { from: d.at(195, 42), to: d.at(195, 330) };
+    const [say, hint] = phone === 'apple'
+      ? ['Slide down from the top right corner.', 'Put your finger on the round arrow. Keep it down and pull it down.']
+      : ['Slide down from the top of the phone.', 'Put your finger on the round arrow. Keep it down and pull it down.'];
+    return {
+      id: phone + '-light', phone, title: 'Turn on the flashlight',
+      steps: [
+        step(d.pull(phone, 0), phone === 'apple' ? box(284, 6, 92, 350) : box(149, 6, 92, 350), say, hint, HOME, { slide: { from, to, size: 66 / 390, knob: d.KNOBS.down, way: 'down', draw: (t) => d.pull(phone, t) } }),
+        step(d.torch(phone, false), d.torchBox(phone), 'Tap the flashlight.', phone === 'apple' ? 'It is a round button near the middle, on the left.' : 'It says Flashlight. On a real phone, you may need to slide down two times.', 'A panel with quick buttons', STAY),
+        step(d.torch(phone, true), d.torchBox(phone), 'Wow, light! Look around. Then tap it again to turn it off.', 'It is the same button you just tapped.', 'The flashlight button is lit', { move: 'stay', ...NIGHT }),
+      ],
+      after: d.home(phone), result: 'You turned the flashlight on, and off again to save the battery.',
+    };
+  };
+
+  const alarm = (phone) => ({
+    id: phone + '-alarm', phone, title: 'Set an alarm',
+    steps: [
+      step(d.home(phone), d.appBox(phone, 'Clock'), 'Tap Clock.', 'It is black with a white clock face.', HOME),
+      step(d.alarms(phone, false), d.plusBox(phone), 'Tap the plus sign to add an alarm.', phone === 'apple' ? 'It is in the top right corner.' : 'It is near the bottom, on the right.', 'A list of alarms', ZOOM),
+      ...(phone === 'apple' ? [
+        step(d.wheel(0), box(40, 160, 150, 220), 'Slide the hours down until you see 7.', 'Put your finger on the round arrow. Keep it down and pull it down.', 'A wheel of hours and minutes', { slide: { ...d.WHEEL, size: 62 / 390, knob: d.KNOBS.down, way: 'down', draw: d.wheel } }),
+        step(d.wheel(1), d.saveBox, 'It says 7:00 AM. Tap the check mark to save.', 'It is orange, in the top right corner.', 'The alarm is ready for 7 in the morning', STAY),
+      ] : [
+        step(d.dial(9, false), d.hourBox(7), 'Tap 7 on the clock.', 'It is at the bottom of the clock, a little to the left.', 'A round clock with the hours 1 to 12', STAY),
+        step(d.dial(7, true), d.okBox, 'It says 7:00, and AM means morning. Tap OK.', 'It is under the clock, on the right.', 'The alarm is ready for 7 in the morning', STAY),
+      ]),
+    ],
+    after: d.alarms(phone, true), result: 'Your alarm is set for 7 in the morning.',
+  });
+
+  const loud = (phone) => {
+    const { from, to, y } = d.LOUD[phone];
+    const page = phone === 'apple' ? 'Sounds & Haptics' : 'Sound & vibration';
+    return {
+      id: phone + '-loud', phone, title: 'Make it ring louder',
+      steps: [
+        step(d.home(phone), d.appBox(phone, 'Settings'), 'Tap Settings.', phone === 'apple' ? 'It is a gray square with a gear.' : 'It is a gray circle with a gear.', HOME),
+        step(d.settings(phone + '-settings'), d.settingsBox(phone + '-settings', page), `Tap ${page}.`, 'It has a picture of a speaker.', 'A list of settings', ZOOM),
+        step(d.loud(phone, 0), box(from - 34, y - 34, to - from + 68, 68), phone === 'apple' ? 'Under Ringtone, slide the white knob to the right.' : 'Under Ring volume, slide the small bar to the right.', 'Put your finger on it. Keep it down and move it to the right.', 'Sliders for how loud things are', {
+          slide: { from: d.at(from, y), to: d.at(to, y), size: 66 / 390, knob: phone === 'apple' ? d.KNOBS.dot : d.KNOBS.bar, draw: (t) => d.loud(phone, t) }, sound: 'ring',
+        }),
+      ],
+      after: d.loud(phone, 1, true), result: 'Now you will hear the phone from the next room.',
+    };
+  };
+
+  const wifi = (phone) => ({
+    id: phone + '-wifi', phone, title: 'Get on the Wi-Fi',
+    steps: [
+      step(d.home(phone), d.appBox(phone, 'Settings'), 'You are at Maya\'s house. Tap Settings.', phone === 'apple' ? 'It is a gray square with a gear.' : 'It is a gray circle with a gear.', HOME),
+      ...(phone === 'apple' ? [
+        step(d.settings('apple-settings', { 'Wi-Fi': 'Not Connected' }), d.settingsBox('apple-settings', 'Wi-Fi'), 'Tap Wi-Fi.', 'It is near the top. It is blue.', 'A list of settings', ZOOM),
+      ] : [
+        step(d.settings('android-settings'), d.settingsBox('android-settings', 'Network & internet'), 'Tap Network & internet.', 'It is the first one in the list.', 'A list of settings', ZOOM),
+        step(d.settings('android-net'), d.settingsBox('android-net', 'Internet'), 'Tap Internet.', 'It is the first one again.', 'A list of ways to connect'),
+      ]),
+      step(d.wifiList(phone, false), d.wifiBox(phone), 'Tap Maya Home. That is her Wi-Fi.', 'It is the first name in the list.', 'A list of Wi-Fi names'),
+      step(d.wifiPass(phone, ''), d.keyBox('d'), 'Maya says the password is "duck". Tap D, U, C, K.', 'D is in the middle row. U is in the top row. C is in the bottom row.', 'A box for the password and a keyboard', {
+        type: { word: 'duck', keys: [...'duck'].map(d.keyBox), draw: (n) => d.wifiPass(phone, 'duck'.slice(0, n)) },
+      }),
+      step(d.wifiPass(phone, 'duck'), d.joinBox(phone), phone === 'apple' ? 'Tap the check mark to join.' : 'Tap Connect.', phone === 'apple' ? 'It is blue, in the top right corner.' : 'It is above the keyboard, on the right.', 'The password is typed', STAY),
+    ],
+    after: d.wifiList(phone, true), result: 'You are on Maya\'s Wi-Fi. The phone will remember it next time.',
+  });
+
+  const share = (phone) => ({
+    id: phone + '-share', phone, title: 'Send a photo',
+    steps: phone === 'apple' ? [
+      step(d.home('apple'), d.appBox('apple', 'Photos'), 'Tap Photos.', 'It looks like a flower with many colors.', HOME),
+      step(d.photos, d.dogBox(d.GRID_TOP), 'Tap the photo of Biscuit the dog.', 'It is in the second row, in the middle.', 'A page of small photos', ZOOM),
+      step(d.photo('apple'), box(28, 706, 64, 64), 'Tap the box with an arrow. It means share.', 'It is in the bottom left corner.', 'A big photo of a dog', ZOOM),
+      step(d.shareSheet, d.friendBox, 'Tap Maya.', 'Her face is on the left, under the photo.', 'A page that asks who to send the photo to', { move: 'up' }),
+      step(d.newMessage, d.sendBox, 'Tap the blue arrow to send.', 'It is above the keyboard, on the right.', 'A message to Maya with the photo in it', STAY),
+    ] : [
+      openMessages('android'), openMaya('android'),
+      step(d.chat('android'), d.pictureIcon, 'Tap the little picture.', 'It is at the bottom, beside the smiling face.', 'Your chat with Maya'),
+      step(d.picker(false), d.dogBox(d.PICK_TOP), 'Tap the photo of Biscuit the dog.', 'It is in the second row, in the middle.', 'A page of small photos', { move: 'up' }),
+      step(d.picker(true), d.sendPill, 'Tap Send.', 'It is in the bottom right corner.', 'The photo of the dog is picked', STAY),
+    ],
+    after: [{ img: d.photoSent(phone, 0), wait: 1800 }, { img: d.photoSent(phone, 1), sound: 'tap' }], result: 'You sent Maya a photo of Biscuit.',
+  });
+
+  const popup = (phone) => ({
+    id: phone + '-popup', phone, title: 'Close a fake warning',
+    steps: [
+      ...(phone === 'apple' ? [
+        step(d.web('apple', 'fake'), box(322, 720, 56, 56), 'This warning is fake. Don\'t call! Tap the three dots.', 'A real warning never asks you to call a number. The dots are in the bottom right corner.', 'A web page that says you have a virus and tells you to call'),
+        step(d.webMenu, d.allTabsBox, 'Tap All Tabs.', 'It is at the top of the small menu, on the right.', 'A small menu', STAY),
+      ] : [
+        step(d.web('android', 'fake'), box(302, 62, 46, 50), 'This warning is fake. Don\'t call! Tap the square with a 2.', 'A real warning never asks you to call a number. The square is at the top, on the right.', 'A web page that says you have a virus and tells you to call'),
+      ]),
+      step(d.tabs(phone, true), d.crossBox(phone), 'Here are your open pages. Tap the X on the fake one.', 'The fake one is red. The X is in its top right corner.', 'Two small pages, a fake warning and a soup recipe', STAY),
+      step(d.tabs(phone, false), d.soupBox(phone), 'It is gone! Tap the soup page to go back to it.', 'It is the only page left.', 'One small page with a soup recipe', STAY),
+    ],
+    after: d.web(phone, 'soup'), result: 'You closed the fake warning, and you never called.',
+  });
+
+  // The order on the page, in three groups.
+  PT.groups = [
+    { name: 'Friends and family', kinds: ['text', 'call', 'answer', 'share'] },
+    { name: 'Everyday phone jobs', kinds: ['light', 'photo', 'alarm', 'loud', 'size', 'wifi'] },
+    { name: 'Stay safe', kinds: ['scam', 'popup'] },
+  ];
+  const ORDER = PT.groups.flatMap((g) => g.kinds);
 
   PT.readyLessons = [
     {
@@ -139,7 +249,9 @@
       ],
       after: d.chatList('android', ['maya', 'tom']), result: 'That number is blocked.',
     },
-  ].map((lesson) => ({ ...lesson, ready: true }));
+    ...['apple', 'android'].flatMap((phone) => [light, alarm, loud, wifi, share, popup].map((make) => make(phone))),
+  ].map((lesson) => ({ ...lesson, kind: lesson.id.split('-')[1], ready: true }))
+    .sort((a, b) => (a.phone === b.phone ? ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind) : a.phone === 'apple' ? -1 : 1));
 
   PT.phones = {
     apple: { name: 'Apple', small: 'iPhone', home: d.home('apple'), note: 'These follow an iPhone with iOS 27. Older ones look a little different.' },

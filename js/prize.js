@@ -37,8 +37,7 @@
     words(name || 'Your name', 380, 130, '#10233f', 700);
     const lessons = PT.readyLessons.filter((l) => l.phone === phone);
     words(`finished all ${lessons.length} ${phone === 'apple' ? 'iPhone' : 'Android'} practice lessons:`, 480, 46);
-    words(lessons.slice(0, 3).map((l) => l.title.toLowerCase()).join(', ') + ',', 560, 40, '#41546f');
-    words(lessons.slice(3).map((l) => l.title.toLowerCase()).join(', '), 615, 40, '#41546f');
+    for (let i = 0; i < lessons.length; i += 4) words(lessons.slice(i, i + 4).map((l) => l.title.toLowerCase()).join(', ') + (i + 4 < lessons.length ? ',' : ''), 556 + i * 13, 36, '#41546f');
     pen.textAlign = 'left';
     pen.fillStyle = '#10233f';
     pen.font = '700 40px Andika, Verdana, sans-serif';

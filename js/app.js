@@ -4,18 +4,27 @@
   const main = document.getElementById('main');
 
   // A ready-made lesson: one big card, all of it can be tapped.
-  const COVER = { call: -1, answer: 0, photo: 1, scam: 1 }; // Which step makes the best picture. The others use the last screen.
+  const COVER = { call: -1, answer: 0, photo: 1, scam: 1, light: 2, popup: 0 }; // Which step makes the best picture. The others use the last screen.
   function readyCard(lesson, i) {
-    const kind = lesson.id.split('-')[1];
     const done = PT.doneList().includes(lesson.id);
     const last = [].concat(lesson.after).at(-1);
-    const cover = kind in COVER ? lesson.steps.at(COVER[kind]).img : last.img || last;
+    const cover = lesson.kind in COVER ? lesson.steps.at(COVER[lesson.kind]).img : last.img || last;
     return el('li', { className: 'pick tint' + (i % 6) },
       el('a', { href: '#/play/' + lesson.id },
         el('span', { className: 'window' }, PT.phoneCase(lesson.phone, el('span', { className: 'phone still ' + lesson.phone }, el('img', { src: cover, alt: '' })))),
         el('span', { className: 'about' },
           el('strong', {}, lesson.title),
           el('span', {}, done ? 'Done! Tap to do it again' : `${lesson.steps.length} easy steps`)),
+        done && el('span', { className: 'tick', 'aria-hidden': 'true' }, '✓')));
+  }
+
+  // The game sits beside the scam lessons.
+  function gameCard() {
+    const done = PT.doneList().includes('game');
+    return el('li', { className: 'pick game-pick' },
+      el('a', { href: '#/game' },
+        el('span', { className: 'window' }, el('img', { src: PT.draw.gameArt, alt: '' })),
+        el('span', { className: 'about' }, el('strong', {}, 'Scam or safe?'), el('span', {}, done ? 'Played! Tap to play again' : 'A quick game')),
         done && el('span', { className: 'tick', 'aria-hidden': 'true' }, '✓')));
   }
 
@@ -41,7 +50,7 @@
       return el('a', { className: 'square ' + id, href: '#/' + id },
         el('span', { className: 'name' }, phone.name),
         el('span', { className: 'kind' }, phone.small),
-        el('span', { className: 'peek' }, PT.phoneCase(id, el('span', { className: 'phone still ' + id }, el('img', { src: phone.home, alt: '' })))));
+        PT.solidPhone(id));
     };
     main.replaceChildren(el('div', { className: 'chooser' }, title,
       el('p', { className: 'lead' }, 'Practice on a pretend phone. A wrong tap can’t hurt.'),
@@ -51,6 +60,7 @@
         el('span', {}, el('span', { className: 'gamename' }, 'Scam or safe?'), PT.doneList().includes('game') ? 'You played this one. Play again!' : 'Play a quick game. Can you spot the fake texts?')),
       el('details', {}, el('summary', {}, 'Not sure which one?'),
         el('p', {}, 'Look at the back of the phone. An apple with a bite in it means Apple. Any other name, like Samsung or Google, almost always means Android.'))));
+    PT.bringToLife(main.querySelector('.squares'));
     return title;
   }
 
@@ -60,14 +70,17 @@
     const lessons = PT.readyLessons.filter((l) => l.phone === id);
     const count = lessons.filter((l) => PT.doneList().includes(l.id)).length;
     const title = el('h1', { tabIndex: -1 }, id === 'apple' ? 'Practice on an iPhone' : 'Practice on an Android');
-    main.replaceChildren(el('div', { className: 'lessons' }, title,
-      el('p', { className: 'lead' }, count === lessons.length ? 'You finished them all. Great work!' : count ? `You finished ${count} of ${lessons.length}. Keep going!` : 'Pick one. Finish them all to get a certificate.'),
-      el('div', { className: 'race' }, PT.rope(lessons.length, count), PT.finishedAll(id) && el('a', { className: 'button main', href: '#/prize/' + id }, 'Get your certificate')),
-      el('ul', { className: 'picks' }, lessons.map(readyCard)),
+    main.replaceChildren(el('div', { className: 'lessons' },
+      el('div', { className: 'banner ' + id }, title,
+        el('p', { className: 'lead' }, count === lessons.length ? 'You finished them all. Great work!' : count ? `You finished ${count} of ${lessons.length}. Keep going!` : 'Pick one. Finish all 12 to get a certificate.'),
+        el('div', { className: 'race' }, PT.rope(lessons.length, count), PT.finishedAll(id) && el('a', { className: 'button', href: '#/prize/' + id }, 'Get your certificate'))),
+      PT.groups.map((group) => el('section', { className: 'group' }, el('h2', {}, group.name),
+        el('ul', { className: 'picks' + (group.kinds.length === 4 ? ' four' : '') },
+          lessons.filter((l) => group.kinds.includes(l.kind)).map((l) => readyCard(l, lessons.indexOf(l))),
+          group.name === 'Stay safe' && gameCard()))),
       el('p', { className: 'small' }, phone.note),
       el('div', { className: 'row' },
-        el('a', { className: 'button', href: '#/' + other }, `Switch to ${PT.phones[other].name}`),
-        el('a', { className: 'button', href: '#/game' }, 'Play Scam or safe?'))));
+        el('a', { className: 'button', href: '#/' + other }, `Switch to ${PT.phones[other].name}`))));
     return title;
   }
 
@@ -117,16 +130,66 @@
     title.focus();
   }
 
+  // The big moves between pages. The phone you tap flies to its new place,
+  // and a square opens into the lesson page. Older browsers just switch.
+  const FLY = 'viewTransitionName';
+  let tapped = null;
+  let trips = 0;
+  let flying = false;
+  document.addEventListener('click', (event) => { tapped = event.target.closest('.square, .pick a'); }, true);
+  const landAll = () => main.querySelectorAll('.case, .banner, .square').forEach((n) => { n.style[FLY] = ''; });
+  const nameOld = () => {
+    landAll();
+    const old = tapped && tapped.isConnected ? (tapped.matches('.square') ? tapped : tapped.querySelector('.case')) : main.querySelector('.player .case, .end .case');
+    if (old) old.style[FLY] = 'flying';
+    tapped = null;
+    return Boolean(old);
+  };
+  let lastPlayed = '';
+  function nameNew() {
+    const [, page, id] = location.hash.split('/');
+    const back = PT.phones[page] && lastPlayed && main.querySelector(`.pick a[href="#/play/${lastPlayed}"] .case`);
+    const now = back || main.querySelector('.player .case, .banner');
+    lastPlayed = page === 'play' && main.querySelector('.player') && /^[\w-]+$/.test(id) ? id : '';
+    if (back) back.closest('.pick').scrollIntoView({ block: 'center' }); // Back to the same place in the list.
+    if (now && flying) now.style[FLY] = 'flying';
+  }
+
+  // One page at a time, so a slow page can never cover a newer one.
+  let line = Promise.resolve();
+  const inLine = () => (line = line.then(showPage, showPage));
+
   let first = true;
   async function route() {
     if (location.hash === '#main') return;
     PT.stopSpeaking();
     PT.stopRinging();
+    PT.night(false);
     if (PT.beforeLeaving) {
       const save = PT.beforeLeaving;
       PT.beforeLeaving = null;
       await save();
     }
+    flying = false;
+    if (first || PT.calm() || !document.startViewTransition || document.hidden) return inLine();
+    if (!nameOld()) return inLine();
+    flying = true;
+    const trip = document.startViewTransition(inLine);
+    trip.ready.catch(() => {}); // Skipped, for example when someone taps twice. The page still changes.
+    // The flying phone can't be tapped until it lands, about half a second. The rest of the page can.
+    const root = document.documentElement;
+    root.classList.add('moving');
+    trips += 1;
+    const mine = trips;
+    trip.finished.finally(() => {
+      if (mine !== trips) return; // A newer move has started.
+      root.classList.remove('moving');
+      landAll();
+    });
+    return trip.updateCallbackDone;
+  }
+
+  async function showPage() {
     const [, page, id] = location.hash.split('/');
     if (page === 'play' || (page === 'make' && id)) {
       const lesson = await find(id);
@@ -143,6 +206,7 @@
     }
     document.body.className = main.querySelector('.player') ? 'playing' : main.querySelector('.chooser') ? 'home' : '';
     if (!first) window.scrollTo(0, 0);
+    nameNew();
     first = false;
   }
 

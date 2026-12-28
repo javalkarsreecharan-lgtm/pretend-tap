@@ -63,6 +63,8 @@
     if (how === 'zoom' && from) {
       picture.style.transformOrigin = `${(from.x + from.w / 2) * 100}% ${(from.y + from.h / 2) * 100}%`;
       picture.animate([{ transform: 'scale(0.12)', borderRadius: '90px', opacity: 0.5 }, { transform: 'scale(1)', borderRadius: '30px', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+    } else if (how === 'up') {
+      picture.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2, .8, .2, 1)' });
     } else {
       picture.animate([{ transform: 'translateX(100%)' }, { transform: 'none' }], { duration: 340, easing: 'cubic-bezier(.2, .8, .2, 1)' });
     }
@@ -89,18 +91,20 @@
   // Something to drag, such as the answer slider. t is how far it went, 0 to 1.
   function makeKnob(slide, phone, picture, tell) {
     const { from, to } = slide;
+    const down = slide.way === 'down'; // Everything else slides to the right.
+    const way = down ? 'pull it down' : 'move it to the right';
     const knob = el('div', { className: 'knob', 'aria-hidden': 'true' }, el('img', { src: slide.knob, alt: '', draggable: false }));
     let t = 0;
-    let startX = null;
+    let start = null;
     let far = 0;
     let level = 0;
     const put = (value) => {
       t = value;
       knob.style.left = (from.x + (to.x - from.x) * t) * 100 + '%';
+      knob.style.top = (from.y + (down ? (to.y - from.y) * t : 0)) * 100 + '%';
       const next = Math.round(PT.clamp(t, 0, 1) * 6) / 6;
       if (slide.draw && next !== level) { level = next; picture.src = slide.draw(level); PT.sound('key'); }
     };
-    knob.style.top = from.y * 100 + '%';
     knob.style.width = slide.size * 100 + '%';
     put(0);
     knob.addEventListener('pointerdown', (event) => {
@@ -108,24 +112,24 @@
       event.preventDefault();
       knob.setPointerCapture(event.pointerId);
       knob.classList.add('held');
-      startX = event.clientX;
+      start = down ? event.clientY : event.clientX;
       far = 0;
     });
     knob.addEventListener('pointermove', (event) => {
-      if (startX === null) return;
-      const moved = event.clientX - startX;
+      if (start === null) return;
+      const moved = (down ? event.clientY : event.clientX) - start;
       far = Math.max(far, Math.abs(moved));
-      put(PT.clamp(moved / (phone.clientWidth * (to.x - from.x)), slide.no ? -1 : 0, 1));
+      put(PT.clamp(moved / (down ? phone.clientHeight * (to.y - from.y) : phone.clientWidth * (to.x - from.x)), slide.no ? -1 : 0, 1));
     });
     const letGo = (event) => {
-      if (startX === null) return;
-      startX = null;
+      if (start === null) return;
+      start = null;
       knob.classList.remove('held');
       if (event.type === 'pointerup' && (t > 0.8 || (far < 8 && tell.isShown()))) { put(1); tell.done(); return; }
       const saidNo = t < -0.6;
       put(0);
       if (event.type !== 'pointerup') return;
-      tell.miss(saidNo ? slide.no : far < 8 ? 'Right place! Now keep your finger down and move it to the right.' : 'Almost! Keep going, all the way to the right.');
+      tell.miss(saidNo ? slide.no : far < 8 ? `Right place! Now keep your finger down and ${way}.` : `Almost! Keep going, all the way ${down ? 'down' : 'to the right'}.`);
     };
     knob.addEventListener('pointerup', letGo);
     knob.addEventListener('pointercancel', letGo);
@@ -148,8 +152,9 @@
       let shown = false; // The red ring is on.
       misses = 0;
       locked = false;
+      PT.night(step.light);
       const say = el('h1', { className: 'say', tabIndex: -1 }, step.say);
-      const note = el('p', { className: 'bubble', role: 'status' }, index ? (praise || '') + ' Here is the next one.' : 'Hi, I am Bob! You can\'t break anything here.');
+      const note = el('p', { className: 'bubble', role: 'status' }, step.light ? 'Move your finger or mouse. The light follows you!' : index ? (praise || '') + ' Here is the next one.' : 'Hi, I am Bob! You can\'t break anything here.');
       const helper = bob('');
       const picture = el('img', { src: step.img, alt: step.alt || 'Picture of the phone screen', draggable: false });
       const spot = el('button', { type: 'button', className: 'spot', 'aria-label': 'The right spot' });
@@ -172,7 +177,7 @@
         locked = true;
         PT.stopSpeaking();
         PT.stopRinging();
-        PT.sound(step.shutter ? 'shutter' : 'yes');
+        PT.sound(step.sound || (step.shutter ? 'shutter' : 'yes'));
         phone.classList.remove('show');
         phone.classList.add('yes');
         const praise = ['Yes, that is it!', 'You got it!', 'Just right!'][index % 3];
@@ -213,7 +218,7 @@
       function showSpot() {
         shown = true;
         phone.classList.add('show');
-        talk(slide ? 'Slide it to the right. If sliding is hard, just tap inside the red ring.' : 'Tap the part with the red ring.', 'point');
+        talk(slide ? `Slide it ${slide.way === 'down' ? 'down' : 'to the right'}. If sliding is hard, just tap inside the red ring.` : 'Tap the part with the red ring.', 'point');
       }
 
       function miss(words) {
@@ -257,6 +262,7 @@
     }
 
     function showEnd() {
+      PT.night(false);
       PT.markDone(lesson.id);
       PT.sound('win');
       const title = el('h1', { tabIndex: -1 }, 'You did it!');
