@@ -7,7 +7,7 @@
 2. Ready-made lessons anyone can try right away
 3. Make your own lesson from screenshots
 
-**Not now:** accounts, links that share a lesson, typing or swiping, other languages, AI that finds the tap spot, print, a phone app.
+**Not now:** accounts, links that share a lesson, typing or swiping in homemade lessons, other languages, AI that finds the tap spot, print, a phone app.
 
 **Tools:** plain HTML, CSS and JavaScript. No framework, because the site is small and this way anyone can read every line. GitHub Pages will host it for free.
 

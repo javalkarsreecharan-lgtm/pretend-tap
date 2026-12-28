@@ -17,6 +17,6 @@ css = re.sub(r"url\((fonts/[^)]+)\)", lambda m: f"url(data:font/woff2;base64,{b6
 page = page.replace('<link rel="stylesheet" href="style.css">', f"<style>{css}</style>")
 page = page.replace("default-src 'self';", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:;")
 page = re.sub(r'<script src="([^"]+)"></script>', lambda m: f"<script>{Path(m[1]).read_text()}</script>", page)
-for picture in ("icon.svg", "bob.svg"):
+for picture in ("icon.svg", "bob.svg", "hero.svg", "duck.svg"):
     page = page.replace(picture, "data:image/svg+xml;base64," + b64(picture))
 Path(sys.argv[1]).write_text(page)

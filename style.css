@@ -60,8 +60,8 @@ button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); 
 
 /* Water at the bottom of every page */
 .water { position: absolute; left: 0; right: 0; bottom: 0; height: 150px; z-index: -1; overflow: hidden; }
-.water i { position: absolute; left: 0; bottom: 0; width: calc(100% + 480px); height: 100%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='150'%3E%3Cpath d='M0 26c60-26 120-26 240 0s180 26 240 0v124H0z' fill='%23bcd9f5'/%3E%3C/svg%3E") repeat-x; animation: drift 26s linear infinite; }
-.water i + i { bottom: -34px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='150'%3E%3Cpath d='M0 26c60-26 120-26 240 0s180 26 240 0v124H0z' fill='%23a2caf0'/%3E%3C/svg%3E"); animation-duration: 17s; animation-direction: reverse; }
+.water i { position: absolute; left: 0; bottom: 0; width: calc(100% + 480px); height: 100%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='150'%3E%3Cpath d='M0 26c60-26 120-26 240 0s180 26 240 0v124H0z' fill='%23bcd9f5'/%3E%3C/svg%3E") repeat-x, linear-gradient(transparent 140px, #bcd9f5 140px); animation: drift 26s linear infinite; }
+.water i:last-child { bottom: -34px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='150'%3E%3Cpath d='M0 26c60-26 120-26 240 0s180 26 240 0v124H0z' fill='%23a2caf0'/%3E%3C/svg%3E") repeat-x, linear-gradient(transparent 140px, #a2caf0 140px); animation-duration: 17s; animation-direction: reverse; }
 @keyframes drift { to { transform: translateX(-480px); } }
 
 /* First page */
@@ -178,4 +178,77 @@ input::placeholder { color: #5f6e84; opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Sky, and the woman in the pool */
+body { background: linear-gradient(#bfe0fb, var(--water) 420px); }
+.sky { display: none; position: absolute; inset: 0 0 auto; height: 460px; z-index: -2; overflow: hidden; }
+.sky i { position: absolute; top: 120px; left: 2%; width: 190px; height: 72px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -8 190 72'%3E%3Cpath d='M30 62a24 24 0 0 1 4-47 40 40 0 0 1 70-2 30 30 0 0 1 46 18 17 17 0 0 1 8 31z' fill='%23fff'/%3E%3C/svg%3E") no-repeat; animation: cloud 14s ease-in-out infinite alternate; }
+.sky i + i { top: 250px; left: auto; right: 0; animation-duration: 19s; }
+@keyframes cloud { to { transform: translateX(26px); } }
+.hero, .duck { display: none; position: absolute; }
+.home .water { height: 420px; }
+.water i { height: 150px; }
+.home .hero { display: block; right: max(20px, calc(50% - 520px)); bottom: 62px; width: 330px; animation: bob 5s ease-in-out infinite; }
+.home .duck { display: block; left: 46%; bottom: 122px; width: 74px; animation: bob 4s ease-in-out -1s infinite; }
+.home footer { margin-top: 150px; }
+@keyframes bob { 0%, 100% { transform: rotate(-2deg); } 50% { transform: translateY(12px) rotate(2deg); } }
+
+.gamecard { width: 100%; max-width: 836px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 20px; padding: 16px 22px; margin-top: 6px; background: #ffd34d; color: var(--ink); text-decoration: none; border: 5px solid var(--ink); border-radius: 26px; box-shadow: 0 7px 0 var(--ink); transition: transform 0.15s, box-shadow 0.15s; }
+.gamecard:hover { box-shadow: 0 11px 0 var(--ink); }
+.gamecard:active { box-shadow: 0 2px 0 var(--ink); }
+.gamename { font-weight: 700; font-size: 1.6rem; line-height: 1.3; }
+.race { width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
+.race .rope { flex: 1 1 260px; }
+
+/* The pretend phone, made to feel real */
+.player .phone, .end .phone { box-shadow: 0 0 0 3px #7c8ba3, 0 22px 44px rgb(16 35 63 / 0.35); margin: 3px; background-size: 100% 100%; }
+.knob { position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); z-index: 3; cursor: grab; touch-action: none; transition: left 0.25s; }
+.knob.held { cursor: grabbing; transition: none; }
+.knob img { width: 100%; height: 100%; display: block; pointer-events: none; }
+.knob::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 3px solid #fff; animation: pulse 1.6s ease-out infinite; pointer-events: none; }
+.held::after { display: none; }
+@keyframes pulse { from { transform: scale(0.9); opacity: 0.9; } to { transform: scale(1.7); opacity: 0; } }
+.ripple { position: absolute; width: 70px; height: 70px; border-radius: 50%; border: 5px solid var(--deep); background: rgb(255 255 255 / 0.5); pointer-events: none; z-index: 2; }
+.flash { position: absolute; inset: 0; background: #fff; pointer-events: none; z-index: 4; opacity: 0; }
+.lane .soundbutton { min-height: 44px; padding: 4px; font-size: 0.95rem; }
+
+/* Scam or safe? */
+.textphone { width: 100%; max-width: 440px; background: #fff; border: 6px solid var(--ink); border-radius: 36px; overflow: hidden; box-shadow: 0 0 0 3px #7c8ba3, 0 22px 44px rgb(16 35 63 / 0.35); }
+.sender { display: flex; align-items: center; gap: 12px; padding: 16px 20px; background: #eef2fa; font-weight: 700; font-size: 1.15rem; }
+.face { width: 48px; height: 48px; border-radius: 50%; color: #fff; display: grid; place-items: center; flex: none; }
+.message { margin: 20px 40px 28px 16px; padding: 14px 18px; background: #e6e7ec; border-radius: 24px 24px 24px 6px; font-size: 1.3rem; }
+.open .clue { background: #ffd34d; box-shadow: 0 0 0 4px #ffd34d; border-radius: 3px; font-weight: 700; }
+.choices { width: 100%; max-width: 560px; display: flex; gap: 14px; margin-top: 8px; }
+.choices button { flex: 1; min-height: 72px; font-size: 1.25rem; border-radius: 18px; }
+.choices .big { color: #fff; border: 4px solid var(--ink); box-shadow: 0 5px 0 var(--ink); }
+.choices .big:active { box-shadow: 0 1px 0 var(--ink); }
+.choices .safe { background: var(--deep); }
+.choices .scam { background: var(--red); }
+.rules { background: var(--tile); border-radius: 20px; padding: 24px 28px; max-width: 440px; display: grid; gap: 12px; }
+.rules ol { margin: 0; padding-left: 1.3em; display: grid; gap: 10px; font-size: 1.15rem; }
+
+/* Certificate */
+.prize { display: grid; gap: 14px; justify-items: start; padding-top: 12px; }
+.paper { width: 100%; max-width: 860px; height: auto; border: 1px solid var(--grout); }
+
+@media (max-width: 759px) {
+  .home .hero { width: 240px; right: 10px; bottom: 150px; }
+  .home .duck { left: 8%; bottom: 176px; width: 60px; }
+  .home .water i { height: 240px; background-size: auto; }
+  .home footer { margin-top: 180px; }
+  footer .row { gap: 0; }
+  .message { font-size: 1.15rem; margin: 14px 24px 18px 12px; }
+}
+@media (min-width: 1240px) { .home .sky { display: block; } }
+@media (min-width: 760px) {
+  .game { grid-template-columns: minmax(340px, 1fr) minmax(0, 440px); padding-top: 30px; }
+  .game .choices { grid-column: 1; }
+  .game .textphone { grid-column: 2; grid-row: 1 / 3; }
+}
+.still *, .still *::before, .still *::after { animation: none !important; transition: none !important; }
+@media print {
+  body { background: none; }
+  .top, footer, .water, .sky, .prize > :not(canvas) { display: none; }
+  .paper { max-width: none; border: 0; }
 }

@@ -33,6 +33,9 @@
     main.replaceChildren(el('div', { className: 'chooser' }, title,
       el('p', { className: 'lead' }, 'Practice on a pretend phone. A wrong tap can’t hurt.'),
       el('div', { className: 'squares' }, square('apple'), square('android')),
+      el('a', { className: 'gamecard', href: '#/game' },
+        el('span', { className: 'gamename' }, 'Scam or safe?'),
+        el('span', {}, PT.doneList().includes('game') ? 'You played this one. Play again!' : 'Play a quick game. Can you spot the fake texts?')),
       el('details', {}, el('summary', {}, 'Not sure which one?'),
         el('p', {}, 'Look at the back of the phone. An apple with a bite in it means Apple. Any other name, like Samsung or Google, almost always means Android.'))));
     return title;
@@ -45,10 +48,13 @@
     const count = lessons.filter((l) => PT.doneList().includes(l.id)).length;
     const title = el('h1', { tabIndex: -1 }, id === 'apple' ? 'Practice on an iPhone' : 'Practice on an Android');
     main.replaceChildren(el('div', { className: 'lessons' }, title,
-      el('p', { className: 'lead' }, count === lessons.length ? 'You finished them all. Great work!' : count ? `You finished ${count} of ${lessons.length}. Keep going!` : 'Pick one. Bob will help you.'),
+      el('p', { className: 'lead' }, count === lessons.length ? 'You finished them all. Great work!' : count ? `You finished ${count} of ${lessons.length}. Keep going!` : 'Pick one. Finish them all to get a certificate.'),
+      el('div', { className: 'race' }, PT.rope(lessons.length, count), PT.finishedAll(id) && el('a', { className: 'button main', href: '#/prize/' + id }, 'Get your certificate')),
       el('ul', { className: 'cards' }, lessons.map((l) => card(l, false))),
       el('p', { className: 'small' }, phone.note),
-      el('a', { className: 'button', href: '#/' + other }, `Switch to ${PT.phones[other].name}`)));
+      el('div', { className: 'row' },
+        el('a', { className: 'button', href: '#/' + other }, `Switch to ${PT.phones[other].name}`),
+        el('a', { className: 'button', href: '#/game' }, 'Play Scam or safe?'))));
     return title;
   }
 
@@ -102,6 +108,7 @@
   async function route() {
     if (location.hash === '#main') return;
     PT.stopSpeaking();
+    PT.stopRinging();
     if (PT.beforeLeaving) {
       const save = PT.beforeLeaving;
       PT.beforeLeaving = null;
@@ -113,13 +120,15 @@
       if (!lesson || (page === 'play' && !PT.lessonDone(lesson)) || (page === 'make' && lesson.ready)) showMissing();
       else if (page === 'play') PT.showPlayer(main, lesson);
       else PT.showMaker(main, lesson);
+    } else if (page === 'game') {
+      PT.showGame(main);
     } else if (page === 'make') {
       PT.showMaker(main, { id: PT.newId(), title: '', steps: [] });
     } else {
-      const title = PT.phones[page] ? showLessons(page) : page === 'mine' ? await showMine() : showChooser();
+      const title = page === 'prize' && PT.phones[id] ? (PT.finishedAll(id) ? PT.showPrize(main, id) : showLessons(id)) : PT.phones[page] ? showLessons(page) : page === 'mine' ? await showMine() : showChooser();
       if (!first) title.focus({ preventScroll: true });
     }
-    document.body.className = main.querySelector('.player') ? 'playing' : '';
+    document.body.className = main.querySelector('.player') ? 'playing' : main.querySelector('.chooser') ? 'home' : '';
     if (!first) window.scrollTo(0, 0);
     first = false;
   }

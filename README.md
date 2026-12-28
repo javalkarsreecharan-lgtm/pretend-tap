@@ -13,12 +13,15 @@ Open <https://javalkarsreecharan-lgtm.github.io/pretend-tap/>. There is nothing 
 ## What it does
 
 1. **Practice.** Hints get stronger: first which way to look, then the helper's hint, then the spot itself.
-2. **Ready-made lessons for Apple and Android.** Send a text, make a video call, make words bigger, block a scam text.
-3. **Make a lesson.** Add your own screenshots, mark the tap spots, cover private info, and share it as a file.
+2. **Six ready-made lessons each for Apple and Android.** Send a text, make a video call, make words bigger, answer a call, take a photo, block a scam text. You really type, slide and tap.
+3. **Scam or safe?** A short game about spotting fake texts.
+4. **A certificate** when all six lessons are done, to save or print.
+5. **Make a lesson.** Add your own screenshots, mark the tap spots, cover private info, and share it as a file.
 
 ## What it can't do
 
-- It knows taps only. No typing, swiping or holding.
+- Homemade lessons know taps only. The ready-made ones also have sliding and spelling one short word.
+- The game teaches common warning signs. It can't check a real text for you.
 - Lessons are saved in one browser. To move one, use its lesson file.
 - It can't tell if a screenshot shows private info. The person making the lesson has to check.
 - The ready-made screens are drawings. The Apple ones follow iOS 27 and the Android ones follow a Google Pixel. Older phones and other brands, such as Samsung, look different.
@@ -34,6 +37,9 @@ No account and no tracking. Screenshots are never uploaded. A rule in `index.htm
 | `js/draw.js` | Draws the pretend Apple and Android screens |
 | `js/lessons.js` | The steps, words and hints of the ready-made lessons |
 | `js/player.js` | Practice mode and hints |
+| `js/sound.js` | Sounds, splashes, and the sound and motion switches |
+| `js/game.js` | The Scam or safe? game |
+| `js/prize.js` | Draws the certificate |
 | `js/maker.js` | The lesson maker |
 | `js/store.js` | Saving lessons and checking lesson files |
 | `js/app.js` | Picks which page to show |
@@ -56,6 +62,12 @@ Looked up on December 28, 2026. They were read, not tried on real phones yet.
 - Android blocking: [Google Messages Help](https://support.google.com/messages/answer/9061432?hl=en)
 - Android video call: [Android Help](https://support.google.com/android/answer/14103893?hl=en)
 - Android text size: [AT&T, Pixel 10 Pro](https://www.att.com/device-support/article/140250/google/pixel-10-pro/)
+- Android answering a call: [Google Phone Help](https://support.google.com/phoneapp/answer/2811745?hl=en)
+- iPhone answering a locked phone: [Engadget](https://engadget.com/2300377/some-iphone-calls-decline-option-reason-why/)
+- Android camera buttons: [Android Authority](https://androidauthority.com/new-google-pixel-camera-interface-3371153)
+- Scam signs: [FTC on scam texts](https://consumer.ftc.gov/articles/how-recognize-and-report-spam-text-messages) and [FTC on surprise texts](https://consumer.ftc.gov/consumer-alerts/2025/04/unexpected-text-scam)
+
+Not confirmed by a source yet: where the buttons sit during a call on both phones, and on the iPhone camera screen. Check these on real phones.
 
 iPhone and FaceTime are Apple trademarks. Android and Google Pixel are Google trademarks. This project is not connected to either company.
 

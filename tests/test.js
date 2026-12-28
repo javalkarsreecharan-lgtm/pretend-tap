@@ -38,9 +38,27 @@ const shots = process.env.SHOTS;
     const shot = (name) => shots && page.screenshot({ path: path.join(shots, `${size}-${name}.png`), fullPage: true });
     const noSideScroll = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
     const tapAt = async (fx, fy) => {
-      const r = await page.locator('.phone > img').boundingBox();
-      const [x, y] = [r.x + r.width * fx, r.y + r.height * fy];
+      const [x, y] = await page.locator('.phone').evaluate((p, [px, py]) => {
+        const r = p.getBoundingClientRect();
+        return [r.left + p.clientLeft + p.clientWidth * px, r.top + p.clientTop + p.clientHeight * py];
+      }, [fx, fy]);
       return touch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y);
+    };
+
+    // Drag the knob of a slide step. part is how far to go: 1 is all the way.
+    const slide = async (part) => {
+      const [x1, x2, y] = await page.locator('.knob').evaluate((k, p) => {
+        const step = PT.readyLessons.find((l) => location.hash.endsWith(l.id)).steps.find((s) => s.slide);
+        const wide = k.parentElement.clientWidth * (step.slide.to.x - step.slide.from.x);
+        const r = k.getBoundingClientRect();
+        const x = r.left + r.width / 2;
+        return [x, x + wide * p, r.top + r.height / 2];
+      }, part);
+      await page.mouse.move(x1, y);
+      await page.mouse.down();
+      await page.mouse.move((x1 + x2) / 2, y, { steps: 5 });
+      await page.mouse.move(x2, y, { steps: 5 });
+      await page.mouse.up();
     };
 
     await page.goto(url);
@@ -56,10 +74,10 @@ const shots = process.env.SHOTS;
     await page.getByRole('link', { name: 'Switch to Android' }).click();
     await page.getByRole('heading', { name: 'Practice on an Android' }).waitFor();
     check(`${size}: can pick and switch phones`, true);
-    for (let n = 0; n < 8; n += 1) {
-      await page.goto(url + (n < 4 ? '#/apple' : '#/android'));
-      await page.locator('.card').nth(n % 4).getByRole('link').click();
-      const steps = await page.evaluate((i) => PT.readyLessons[i].steps.map((s) => s.box), n);
+    for (let n = 0; n < 12; n += 1) {
+      await page.goto(url + (n < 6 ? '#/apple' : '#/android'));
+      await page.locator('.card').nth(n % 6).getByRole('link').click();
+      const steps = await page.evaluate((i) => PT.readyLessons[i].steps.map((s) => ({ ...s.box, slide: Boolean(s.slide), keys: s.type && s.type.keys })), n);
       for (let i = 0; i < steps.length; i += 1) {
         await page.getByText(`Step ${i + 1} of ${steps.length}`).waitFor();
         await page.locator('.phone > img').evaluate((im) => im.decode());
@@ -68,7 +86,8 @@ const shots = process.env.SHOTS;
           check(`${size}: lesson ${n + 1} picture fits on screen`, r.y + r.height <= viewport.height + 1);
         }
         await shot(`lesson${n + 1}-step${i + 1}`);
-        await tapAt(steps[i].x + steps[i].w / 2, steps[i].y + steps[i].h / 2);
+        if (steps[i].slide) await slide(1);
+        else for (const k of steps[i].keys || [steps[i]]) await tapAt(k.x + k.w / 2, k.y + k.h / 2);
       }
       await page.getByRole('heading', { name: 'You did it!' }).waitFor();
       check(`${size}: lesson ${n + 1} can be finished`, true);
@@ -76,13 +95,79 @@ const shots = process.env.SHOTS;
     await page.waitForTimeout(1500);
     await shot('end');
     await page.getByRole('link', { name: 'Pick another lesson' }).click();
-    await page.getByText('You finished them all').waitFor();
-    check(`${size}: finished lessons get a badge`, (await page.locator('.badge').count()) === 4);
+    await page.getByText('You finished them all. Great work!').waitFor();
+    check(`${size}: finished lessons get a badge`, (await page.locator('.badge').count()) === 6);
     await shot('lessons');
+
+    // The certificate.
+    await page.getByRole('link', { name: 'Get your certificate' }).click();
+    await page.getByLabel('Write your name').fill('W'.repeat(60));
+    const [paper] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save as a picture' }).click()]);
+    const paperFile = path.join(temp, size + '-paper.png');
+    await paper.saveAs(paperFile);
+    check(`${size}: certificate saves as a picture`, fs.readFileSync(paperFile).subarray(1, 4).toString() === 'PNG' && fs.statSync(paperFile).size > 20000);
+    check(`${size}: certificate has no sideways scroll`, await noSideScroll());
+    await shot('prize');
+
+    // Sliding: half way, a tap, the wrong way, then the easy way out.
+    await page.goto(url + '#/play/android-answer');
+    await page.getByText('Step 1 of 3').waitFor();
+    await slide(0.4);
+    check(`${size}: half a slide is not enough`, /all the way/.test(await page.locator('.bubble').textContent()));
+    await page.waitForTimeout(350);
+    await slide(-1);
+    await page.waitForTimeout(350);
+    check(`${size}: sliding the wrong way does not move on`, await page.getByText('Step 1 of 3').isVisible());
+    await page.getByRole('button', { name: 'Show me' }).click();
+    await tapAt(0.5, 0.84);
+    await page.getByText('Step 2 of 3').waitFor();
+    check(`${size}: after help, a tap works in place of a slide`, true);
+
+    // Typing: a wrong key does nothing, and the keyboard alone can do it.
+    await page.goto(url + '#/play/apple-text');
+    for (let i = 0; i < 3; i += 1) {
+      await page.getByText(`Step ${i + 1} of 5`).waitFor();
+      await page.locator('.spot').focus();
+      await page.keyboard.press('Enter');
+    }
+    await page.getByText('Step 4 of 5').waitFor();
+    const m = await page.evaluate(() => PT.draw.keyBox('m'));
+    await tapAt(m.x + m.w / 2, m.y + m.h / 2);
+    check(`${size}: wrong letter gives a hint`, /higher up/.test(await page.locator('.bubble').textContent()));
+    await page.locator('.spot').focus();
+    for (const k of ['E', 'S']) { await page.keyboard.press('Enter'); await page.getByText(`Now tap ${k}`).waitFor(); }
+    await page.keyboard.press('Enter');
+    await page.getByText('Step 5 of 5').waitFor();
+    check(`${size}: spelling a word works`, true);
+
+    // The game: answer everything right, then everything wrong.
+    for (const good of [true, false]) {
+      await page.goto(url + '#/');
+      await page.locator('.gamecard').click();
+      for (let i = 0; i < 8; i += 1) {
+        await page.getByText(`${i + 1} of 8`, { exact: true }).waitFor();
+        const words = await page.locator('.message').textContent();
+        const scam = await page.evaluate((w) => PT.gameTexts.find((t) => t.words.replaceAll('*', '') === w).scam, words);
+        await page.locator(scam === good ? '.choices .scam' : '.choices .safe').click();
+        if (i === 0) await shot('game-' + good);
+        await page.locator('.choices .main').click();
+      }
+      check(`${size}: game counts ${good ? 'right' : 'wrong'} answers`, await page.getByRole('heading', { name: `You got ${good ? 8 : 0} of 8!` }).waitFor().then(() => true));
+    }
+    await shot('game-end');
+
+    // Sound and motion choices stay after a reload.
+    await page.goto(url + '#/');
+    await page.getByRole('button', { name: 'Sound is on' }).click();
+    await page.getByRole('button', { name: 'Stop the moving pictures' }).click();
+    await page.reload();
+    check(`${size}: sound and motion choices are remembered`, await page.getByRole('button', { name: 'Sound is off' }).isVisible() && await page.getByRole('button', { name: 'Start the moving pictures' }).isVisible());
+    check(`${size}: nothing moves when motion is off`, await page.evaluate(() => document.getAnimations().length === 0));
+    await page.getByRole('button', { name: 'Start the moving pictures' }).click();
 
     // Wrong taps.
     await page.goto(url + '#/play/apple-text');
-    await page.getByText('Step 1 of 4').waitFor();
+    await page.getByText('Step 1 of 5').waitFor();
     await page.locator('.phone > img').evaluate((im) => im.decode());
     await tapAt(0.1, 0.1);
     check(`${size}: wrong tap says where to look`, /lower down and more to the right/.test(await page.locator('.bubble').textContent()));
@@ -91,18 +176,18 @@ const shots = process.env.SHOTS;
     await tapAt(0.1, 0.1);
     check(`${size}: third wrong tap shows the spot`, (await page.locator('.phone.show').count()) === 1);
     await shot('show');
-    check(`${size}: wrong taps never move on`, await page.getByText('Step 1 of 4').isVisible());
+    check(`${size}: wrong taps never move on`, await page.getByText('Step 1 of 5').isVisible());
     const b = await page.evaluate(() => PT.readyLessons[0].steps[0].box);
     await tapAt(b.x + b.w / 2, b.y + b.h / 2);
     await tapAt(b.x + b.w / 2, b.y + b.h / 2);
-    await page.getByText('Step 2 of 4').waitFor();
+    await page.getByText('Step 2 of 5').waitFor();
     await page.waitForTimeout(1200);
-    check(`${size}: double tap moves one step only`, await page.getByText('Step 2 of 4').isVisible());
+    check(`${size}: double tap moves one step only`, await page.getByText('Step 2 of 5').isVisible());
 
     // Keyboard only.
     await page.locator('.spot').focus();
     await page.keyboard.press('Enter');
-    await page.getByText('Step 3 of 4').waitFor();
+    await page.getByText('Step 3 of 5').waitFor();
     check(`${size}: works with only the keyboard`, true);
 
     // Make a lesson.
@@ -231,7 +316,7 @@ const shots = process.env.SHOTS;
   // Opening index.html by double click.
   const page = await browser.newPage();
   await page.goto('file://' + path.join(ROOT, 'index.html') + '#/play/apple-text');
-  check('works by double-clicking index.html', await page.getByText('Step 1 of 4').waitFor({ timeout: 5000 }).then(() => true, () => false));
+  check('works by double-clicking index.html', await page.getByText('Step 1 of 5').waitFor({ timeout: 5000 }).then(() => true, () => false));
 
   await browser.close();
   server.close();

@@ -23,4 +23,13 @@
 - The squeezed words. The text side now always keeps enough room. Tests now try wide, very tall and tiny pictures.
 - The two big buttons bobbed up and down, which made them hard to press. Now only the picture inside moves.
 
+**Evening**
+
+**Sreecharan decided:** make it 100 times better and cooler.
+
+**AI (Claude) did:** chose and built these: real typing and sliding, apps that open like on a phone, sounds with an off switch, two more lessons for each phone (answer a call, take a photo), the game Scam or safe?, a certificate, and the pool picture on the first page.
+
+**Broke, then fixed:**
+- Clouds floated behind the words and made them hard to read. They now stay at the sides of the first page.
+
 **Next:** try it on a real iPhone and a real Android phone.

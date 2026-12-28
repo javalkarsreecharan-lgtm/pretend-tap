@@ -13,9 +13,9 @@
     return words.join(' and ');
   };
 
-  PT.isHit = function (point, box, size) {
-    const extraX = FINGER / size.width;
-    const extraY = FINGER / size.height;
+  PT.isHit = function (point, box, size, finger) {
+    const extraX = finger / size.width;
+    const extraY = finger / size.height;
     return point.x >= box.x - extraX && point.x <= box.x + box.w + extraX &&
       point.y >= box.y - extraY && point.y <= box.y + box.h + extraY;
   };
@@ -49,29 +49,84 @@
   window.addEventListener('resize', fitPicture);
   document.fonts.ready.then(fitPicture);
 
-  const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const bob = (mood) => el('img', { className: 'bob ' + mood, src: 'bob.svg', alt: '' });
+  PT.bob = bob;
+  PT.rope = rope;
 
-  // Water drops that fly out from one point. Only for fun.
-  function splash(place, x, y, count, reach) {
-    if (calm() || !place.animate) return;
-    for (let i = 0; i < count; i += 1) {
-      const drop = el('span', { className: 'drop' + (i % 3 ? '' : ' red'), 'aria-hidden': 'true' });
-      drop.style.left = x + 'px';
-      drop.style.top = y + 'px';
-      place.append(drop);
-      const angle = Math.PI * (1.1 + 0.8 * (i / (count - 1)));
-      const far = reach * (0.6 + Math.random() * 0.6);
-      const dx = Math.cos(angle) * far;
-      const dy = Math.sin(angle) * far;
-      drop.animate([
-        { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 },
-        { transform: `translate(${dx}px, ${dy}px) scale(1)`, opacity: 1, offset: 0.5, easing: 'ease-in' },
-        { transform: `translate(${dx * 1.3}px, ${reach * 0.7}px) scale(0.5)`, opacity: 0 },
-      ], { duration: 1000 + Math.random() * 400, easing: 'ease-out' }).onfinish = () => drop.remove();
+  // How the next screen comes in: an app grows out of its icon, a page slides in.
+  function moveIn(picture, how, from) {
+    if (PT.calm() || !picture.animate || how === 'stay') return;
+    if (how === 'zoom' && from) {
+      picture.style.transformOrigin = `${(from.x + from.w / 2) * 100}% ${(from.y + from.h / 2) * 100}%`;
+      picture.animate([{ transform: 'scale(0.12)', borderRadius: '90px', opacity: 0.5 }, { transform: 'scale(1)', borderRadius: '30px', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+    } else {
+      picture.animate([{ transform: 'translateX(100%)' }, { transform: 'none' }], { duration: 340, easing: 'cubic-bezier(.2, .8, .2, 1)' });
     }
   }
 
-  const bob = (mood) => el('img', { className: 'bob ' + mood, src: 'bob.svg', alt: '' });
+  // A soft ring where the finger touched.
+  function ripple(phone, event) {
+    if (PT.calm() || !event.detail) return;
+    const r = phone.getBoundingClientRect();
+    const ring = el('span', { className: 'ripple' });
+    ring.style.left = event.clientX - r.left - phone.clientLeft + 'px';
+    ring.style.top = event.clientY - r.top - phone.clientTop + 'px';
+    phone.append(ring);
+    ring.animate([{ transform: 'translate(-50%, -50%) scale(0.2)', opacity: 0.9 }, { transform: 'translate(-50%, -50%) scale(1.3)', opacity: 0 }], { duration: 450, easing: 'ease-out' }).onfinish = () => ring.remove();
+  }
+
+  // The part of the page where the screen is, without the phone's edge.
+  // The picture itself can be moving, so it can't be measured.
+  function screenOf(phone) {
+    const r = phone.getBoundingClientRect();
+    return { left: r.left + phone.clientLeft, top: r.top + phone.clientTop, width: phone.clientWidth, height: phone.clientHeight };
+  }
+
+  // Something to drag, such as the answer slider. t is how far it went, 0 to 1.
+  function makeKnob(slide, phone, picture, tell) {
+    const { from, to } = slide;
+    const knob = el('div', { className: 'knob', 'aria-hidden': 'true' }, el('img', { src: slide.knob, alt: '', draggable: false }));
+    let t = 0;
+    let startX = null;
+    let far = 0;
+    let level = 0;
+    const put = (value) => {
+      t = value;
+      knob.style.left = (from.x + (to.x - from.x) * t) * 100 + '%';
+      const next = Math.round(PT.clamp(t, 0, 1) * 6) / 6;
+      if (slide.draw && next !== level) { level = next; picture.src = slide.draw(level); PT.sound('key'); }
+    };
+    knob.style.top = from.y * 100 + '%';
+    knob.style.width = slide.size * 100 + '%';
+    put(0);
+    knob.addEventListener('pointerdown', (event) => {
+      if (tell.busy()) return;
+      event.preventDefault();
+      knob.setPointerCapture(event.pointerId);
+      knob.classList.add('held');
+      startX = event.clientX;
+      far = 0;
+    });
+    knob.addEventListener('pointermove', (event) => {
+      if (startX === null) return;
+      const moved = event.clientX - startX;
+      far = Math.max(far, Math.abs(moved));
+      put(PT.clamp(moved / (phone.clientWidth * (to.x - from.x)), slide.no ? -1 : 0, 1));
+    });
+    const letGo = (event) => {
+      if (startX === null) return;
+      startX = null;
+      knob.classList.remove('held');
+      if (event.type === 'pointerup' && (t > 0.8 || (far < 8 && tell.isShown()))) { put(1); tell.done(); return; }
+      const saidNo = t < -0.6;
+      put(0);
+      if (event.type !== 'pointerup') return;
+      tell.miss(saidNo ? slide.no : far < 8 ? 'Right place! Now keep your finger down and move it to the right.' : 'Almost! Keep going, all the way to the right.');
+    };
+    knob.addEventListener('pointerup', letGo);
+    knob.addEventListener('pointercancel', letGo);
+    return knob;
+  }
 
   PT.showPlayer = function (main, lesson) {
     const total = lesson.steps.length;
@@ -79,9 +134,14 @@
     let index = 0;
     let misses = 0;
     let locked = false;
+    let lastPicture = '';
 
     function showStep() {
       const step = lesson.steps[index];
+      const { slide, type } = step;
+      let box = type ? type.keys[0] : step.box;
+      let letters = 0; // How much of the word is spelled.
+      let shown = false; // The red ring is on.
       misses = 0;
       locked = false;
       const say = el('h1', { className: 'say', tabIndex: -1 }, step.say);
@@ -89,8 +149,13 @@
       const helper = bob('');
       const picture = el('img', { src: step.img, alt: step.alt || 'Picture of the phone screen', draggable: false });
       const spot = el('button', { type: 'button', className: 'spot', 'aria-label': 'The right spot' });
-      const phone = el('div', { className: `phone ${lesson.phone || ''} ${index ? 'enter' : ''}` }, picture, spot);
-      PT.placeBox(spot, step.box);
+      const phone = el('div', { className: 'phone ' + (lesson.phone || '') }, picture, spot);
+      PT.placeBox(spot, box);
+      if (lesson.ready && index) {
+        phone.style.backgroundImage = `url("${lastPicture}")`; // The old screen stays behind while the new one comes in.
+        moveIn(picture, step.move, lesson.steps[index - 1].box);
+      }
+      lastPicture = step.img;
 
       function talk(words, mood) {
         note.textContent = words;
@@ -102,47 +167,84 @@
       function right(event) {
         locked = true;
         PT.stopSpeaking();
+        PT.stopRinging();
+        PT.sound(step.shutter ? 'shutter' : 'yes');
         phone.classList.remove('show');
         phone.classList.add('yes');
         talk(['Yes, that is it!', 'You got it!', 'Just right!'][index % 3], 'happy');
         const frame = phone.getBoundingClientRect();
         const r = spot.getBoundingClientRect();
         const known = event && event.detail > 0;
-        splash(phone, (known ? event.clientX : r.left + r.width / 2) - frame.left, (known ? event.clientY : r.top + r.height / 2) - frame.top, 12, 80);
+        if (step.shutter && !PT.calm()) {
+          const flash = el('span', { className: 'flash' });
+          phone.append(flash);
+          flash.animate([{ opacity: 0.9 }, { opacity: 0 }], { duration: 350 }).onfinish = () => flash.remove();
+        } else {
+          PT.splash(phone, (known ? event.clientX : r.left + r.width / 2) - frame.left, (known ? event.clientY : r.top + r.height / 2) - frame.top, 12, 80);
+        }
         setTimeout(() => {
           if (!phone.isConnected) return; // They left the lesson.
           index += 1;
           if (index < total) showStep();
           else showEnd();
-        }, 1000);
+        }, 900);
+      }
+
+      // Spelling a word: one key at a time.
+      function rightKey(event) {
+        letters += 1;
+        misses = 0;
+        shown = false;
+        phone.classList.remove('show');
+        picture.src = type.draw(letters);
+        lastPicture = picture.src;
+        if (letters === type.keys.length) return right(event);
+        PT.sound('key');
+        box = type.keys[letters];
+        PT.placeBox(spot, box);
+        talk(`Good! Now tap ${type.word[letters].toUpperCase()}.`, 'happy');
       }
 
       function showSpot() {
+        shown = true;
         phone.classList.add('show');
-        talk('Tap the part with the red ring.', 'point');
+        talk(slide ? 'Slide it to the right. If sliding is hard, just tap inside the red ring.' : 'Tap the part with the red ring.', 'point');
+      }
+
+      function miss(words) {
+        misses += 1;
+        PT.sound('hint');
+        if (misses >= 3) return showSpot();
+        talk(misses === 2 && step.hint && !type ? step.hint : words, 'think');
       }
 
       phone.addEventListener('click', (event) => {
-        if (locked) return;
+        if (locked || event.target.closest('.knob')) return;
+        ripple(phone, event);
         const fromKeyboard = event.target === spot && event.detail === 0;
-        const point = PT.pointOn(picture, event);
-        if (fromKeyboard || PT.isHit(point, step.box, picture.getBoundingClientRect())) return right(event);
-        misses += 1;
-        if (misses >= 3) return showSpot();
-        talk(misses === 2 && step.hint
-          ? step.hint
-          : 'That is okay, nothing happened. Look ' + PT.directionTo(point, step.box) + '.', 'think');
+        const frame = screenOf(phone);
+        const point = { x: PT.clamp((event.clientX - frame.left) / frame.width, 0, 1), y: PT.clamp((event.clientY - frame.top) / frame.height, 0, 1) };
+        if (fromKeyboard || PT.isHit(point, box, frame, type ? 8 : FINGER)) {
+          if (type) return rightKey(event);
+          if (!slide || shown || fromKeyboard) return right(event);
+          return miss('You found it! This one needs a slide, not a tap.');
+        }
+        miss('That is okay, nothing happened. Look ' + PT.directionTo(point, box) + '.');
       });
+      if (slide) phone.append(makeKnob(slide, phone, picture, {
+        busy: () => locked, done: right, miss, isShown: () => shown,
+      }));
+      if (step.ring) PT.startRinging();
 
       main.replaceChildren(el('div', { className: 'player' },
         el('div', { className: 'coach' },
-          el('div', { className: 'lane' }, el('a', { className: 'leave', href: homePage }, 'Stop'), rope(total, index), el('span', { className: 'count' }, `Step ${index + 1} of ${total}`)),
+          el('div', { className: 'lane' }, el('a', { className: 'leave', href: homePage }, 'Stop'), rope(total, index), el('span', { className: 'count' }, `Step ${index + 1} of ${total}`), step.ring && PT.soundButton()),
           say,
           el('div', { className: 'helper' }, helper, note),
           el('div', { className: 'row tools' },
             'speechSynthesis' in window && el('button', { type: 'button', onclick: () => speak(step.say) }, 'Read aloud'),
             el('button', { type: 'button', onclick: () => { if (!locked) showSpot(); } }, 'Show me'),
-            index > 0 && el('button', { type: 'button', onclick: () => { if (!locked) { index -= 1; showStep(); } } }, 'Back'))),
+            index > 0 && el('button', { type: 'button', onclick: () => { if (!locked) { PT.stopRinging(); index -= 1; showStep(); } } }, 'Back'))),
         phone));
       window.scrollTo(0, 0);
       fitPicture();
@@ -151,20 +253,37 @@
 
     function showEnd() {
       PT.markDone(lesson.id);
+      PT.sound('win');
       const title = el('h1', { tabIndex: -1 }, 'You did it!');
-      const jumper = bob('jump');
-      const party = el('div', { className: 'party' }, jumper);
+      const party = el('div', { className: 'party' }, bob('jump'));
+      const others = lesson.phone ? PT.readyLessons.filter((l) => l.phone === lesson.phone && !PT.doneList().includes(l.id)) : [];
+      const prize = lesson.phone && !others.length;
+      const frames = lesson.after ? [].concat(lesson.after).map((f) => (typeof f === 'string' ? { img: f } : f)) : [];
+      const last = frames.length > 0 && el('img', { src: frames[0].img, alt: 'The phone after your last tap' });
       main.replaceChildren(el('div', { className: 'end' },
         el('div', { className: 'endwords' }, party, title,
           el('p', {}, lesson.result || `You finished "${lesson.title}".`),
-          lesson.phone && el('p', { className: 'small' }, PT.phones[lesson.phone].note),
+          prize && el('p', {}, 'That was the last one. You finished them all!'),
           el('div', { className: 'row' },
-            el('a', { className: 'button main', href: homePage }, 'Pick another lesson'),
-            el('button', { type: 'button', onclick: () => { index = 0; showStep(); } }, 'Practice again'))),
-        lesson.after && el('div', { className: 'phone still ' + lesson.phone }, el('img', { src: lesson.after, alt: 'The phone after your last tap' }))));
+            prize ? el('a', { className: 'button main', href: '#/prize/' + lesson.phone }, 'Get your certificate')
+              : others.length > 0 && el('a', { className: 'button main', href: '#/play/' + others[0].id }, 'Next: ' + others[0].title),
+            el('a', { className: 'button', href: homePage }, 'Pick another lesson'),
+            el('button', { type: 'button', onclick: () => { index = 0; showStep(); } }, 'Practice again')),
+          lesson.phone && el('p', { className: 'small' }, PT.phones[lesson.phone].note)),
+        last && el('div', { className: 'phone still ' + lesson.phone }, last)));
       window.scrollTo(0, 0);
-      splash(party, 70, 90, 26, 190);
+      PT.splash(party, 70, 90, 26, 190);
       title.focus({ preventScroll: true });
+      // Some lessons keep going for a moment, like a friend writing back.
+      (function play(i) {
+        if (i + 1 >= frames.length) return;
+        setTimeout(() => {
+          if (!last.isConnected) return;
+          last.src = frames[i + 1].img;
+          if (frames[i + 1].sound) PT.sound(frames[i + 1].sound);
+          play(i + 1);
+        }, frames[i].wait);
+      })(0);
     }
 
     showStep();
