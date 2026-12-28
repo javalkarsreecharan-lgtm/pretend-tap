@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- This rule stops the page from sending anything to another website. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Pretend Tap: practice phone apps on pictures</title>
+<meta name="description" content="Practice phone apps on pictures. A wrong tap gives you a hint and never changes anything real.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top">
+  <a class="logo" href="#/"><img src="icon.svg" alt="" width="36" height="36">Pretend Tap</a>
+  <a href="#/make">Make a lesson</a>
+</header>
+<main id="main" tabindex="-1"><noscript>Pretend Tap needs JavaScript turned on.</noscript></main>
+<footer>
+  <p>Made by Sree, with AI help.</p>
+  <p>Your pictures stay in this browser. There is no account and no tracking.</p>
+</footer>
+<script src="js/dom.js"></script>
+<script src="js/lessons.js"></script>
+<script src="js/store.js"></script>
+<script src="js/player.js"></script>
+<script src="js/maker.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

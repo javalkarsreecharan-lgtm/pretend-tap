@@ -1,0 +1,1 @@
+{ "name": "pretend-tap", "private": true, "license": "MIT", "scripts": { "test": "node tests/test.js" }, "devDependencies": { "playwright": "^1.63.0" } }
