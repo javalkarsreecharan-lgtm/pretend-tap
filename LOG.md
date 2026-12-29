@@ -57,4 +57,7 @@
 
 **AI (Claude) did:** picked and built six more lessons for each phone (save a phone number, hear a voicemail, get directions, write a shopping list, make the screen brighter, delete a scam email) after looking at real screenshots. That makes 18 for each phone. Sorted them into four groups, with buttons that jump to a group and one big button for the next lesson. The certificate now comes after any six lessons, because 18 is a lot.
 
+**Broke, then fixed:**
+- A slide could get stuck if the browser lost its hold on the arrow. Found on the live site. Now the whole window notices when you let go.
+
 **Next:** try it on a real iPhone and a real Android phone.

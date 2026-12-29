@@ -114,25 +114,31 @@
       knob.classList.add('held');
       start = down ? event.clientY : event.clientX;
       far = 0;
+      // The whole window listens, so letting go is noticed even if the browser loses its hold on the knob.
+      window.addEventListener('pointermove', drag);
+      window.addEventListener('pointerup', letGo);
+      window.addEventListener('pointercancel', letGo);
     });
-    knob.addEventListener('pointermove', (event) => {
+    const drag = (event) => {
       if (start === null) return;
       const moved = (down ? event.clientY : event.clientX) - start;
       far = Math.max(far, Math.abs(moved));
       put(PT.clamp(moved / (down ? phone.clientHeight * (to.y - from.y) : phone.clientWidth * (to.x - from.x)), slide.no ? -1 : 0, 1));
-    });
+    };
     const letGo = (event) => {
       if (start === null) return;
       start = null;
+      window.removeEventListener('pointermove', drag);
+      window.removeEventListener('pointerup', letGo);
+      window.removeEventListener('pointercancel', letGo);
       knob.classList.remove('held');
+      tell.letGo();
       if (event.type === 'pointerup' && (t > 0.8 || (far < 8 && tell.isShown()))) { put(1); tell.done(); return; }
       const saidNo = t < -0.6;
       put(0);
       if (event.type !== 'pointerup') return;
       tell.miss(saidNo ? slide.no : far < 8 ? `Right place! Now keep your finger down and ${way}.` : `Almost! Keep going, all the way ${slide.way || 'to the right'}.`);
     };
-    knob.addEventListener('pointerup', letGo);
-    knob.addEventListener('pointercancel', letGo);
     return knob;
   }
 
@@ -150,6 +156,7 @@
       let box = type ? type.keys[0] : step.box;
       let letters = 0; // How much of the word is spelled.
       let shown = false; // The red ring is on.
+      let slidAt = -1000; // When the last slide ended. The click that comes with it is not a tap.
       misses = 0;
       locked = false;
       PT.night(step.light);
@@ -229,7 +236,7 @@
       }
 
       phone.addEventListener('click', (event) => {
-        if (locked || event.target.closest('.knob')) return;
+        if (locked || event.target.closest('.knob') || performance.now() - slidAt < 60) return;
         ripple(phone, event);
         const fromKeyboard = event.target === spot && event.detail === 0;
         const frame = screenOf(phone);
@@ -242,7 +249,7 @@
         miss('That is okay, nothing happened. Look ' + PT.directionTo(point, box) + '.');
       });
       if (slide) phone.append(makeKnob(slide, phone, picture, {
-        busy: () => locked, done: right, miss, isShown: () => shown,
+        busy: () => locked, letGo: () => { slidAt = performance.now(); }, done: right, miss, isShown: () => shown,
       }));
       if (step.ring) PT.startRinging();
 

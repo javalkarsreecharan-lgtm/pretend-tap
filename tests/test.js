@@ -145,6 +145,19 @@ const shots = process.env.SHOTS;
     await page.getByText('Step 2 of 3').waitFor();
     check(`${size}: after help, a tap works in place of a slide`, true);
 
+    // The browser drops its hold on the knob in the middle of a slide.
+    await page.goto(url + '#/play/apple-bright');
+    await page.getByText('Step 1 of 2').waitFor();
+    await page.evaluate(() => { Element.prototype.setPointerCapture = () => {}; });
+    await slide(1);
+    await page.getByText('Step 2 of 2').waitFor();
+    await slide(0.3);
+    check(`${size}: a slide still counts when the browser loses hold`, /all the way up/.test(await page.locator('.bubble').textContent()));
+    await page.waitForTimeout(350);
+    await slide(1);
+    await page.getByRole('heading', { name: 'You did it!' }).waitFor();
+    await page.reload();
+
     // Typing: a wrong key does nothing, and the keyboard alone can do it.
     await page.goto(url + '#/play/apple-text');
     for (let i = 0; i < 3; i += 1) {
