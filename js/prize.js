@@ -4,7 +4,9 @@
   const WIDE = 1600;
   const HIGH = 1130;
 
-  PT.finishedAll = (phone) => PT.readyLessons.filter((l) => l.phone === phone).every((l) => PT.doneList().includes(l.id));
+  PT.PRIZE_AT = 6; // How many finished lessons earn the certificate.
+  const finished = (phone) => PT.readyLessons.filter((l) => l.phone === phone && PT.doneList().includes(l.id));
+  PT.earnedPrize = (phone) => finished(phone).length >= PT.PRIZE_AT;
 
   function draw(canvas, phone, name, picture) {
     const pen = canvas.getContext('2d');
@@ -34,10 +36,10 @@
     if (picture) pen.drawImage(picture, 1030, 690, 440, 330);
 
     words('Pretend Tap certificate', 190, 52, '#0f4c9c', 700);
-    words(name || 'Your name', 380, 130, '#10233f', 700);
-    const lessons = PT.readyLessons.filter((l) => l.phone === phone);
-    words(`finished all ${lessons.length} ${phone === 'apple' ? 'iPhone' : 'Android'} practice lessons:`, 480, 46);
-    for (let i = 0; i < lessons.length; i += 4) words(lessons.slice(i, i + 4).map((l) => l.title.toLowerCase()).join(', ') + (i + 4 < lessons.length ? ',' : ''), 556 + i * 13, 36, '#41546f');
+    words(name || 'Your name', 345, 120, '#10233f', 700);
+    const lessons = finished(phone);
+    words(`finished ${lessons.length} ${phone === 'apple' ? 'iPhone' : 'Android'} practice lessons:`, 435, 44);
+    for (let i = 0; i < lessons.length; i += 4) words(lessons.slice(i, i + 4).map((l) => l.title.toLowerCase()).join(', ') + (i + 4 < lessons.length ? ',' : ''), 500 + i * 11.5, 32, '#41546f');
     pen.textAlign = 'left';
     pen.fillStyle = '#10233f';
     pen.font = '700 40px Andika, Verdana, sans-serif';

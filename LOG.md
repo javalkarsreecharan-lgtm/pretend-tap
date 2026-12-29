@@ -51,4 +51,10 @@
 - Taps did nothing for half a second while a page was changing. Now only the flying phone waits.
 - Changing pages very fast could show the wrong page. Now they wait in line.
 
+**Later that night**
+
+**Sreecharan decided:** good, now add more lessons.
+
+**AI (Claude) did:** picked and built six more lessons for each phone (save a phone number, hear a voicemail, get directions, write a shopping list, make the screen brighter, delete a scam email) after looking at real screenshots. That makes 18 for each phone. Sorted them into four groups, with buttons that jump to a group and one big button for the next lesson. The certificate now comes after any six lessons, because 18 is a lot.
+
 **Next:** try it on a real iPhone and a real Android phone.

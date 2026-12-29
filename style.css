@@ -333,7 +333,11 @@ body { background: linear-gradient(#a9d6fb, #e6f3fe 520px); }
 .banner.android { background: radial-gradient(circle at 90% 120%, #ee7d63 0, transparent 60%), linear-gradient(160deg, #c92f2f, #8f1622); }
 .banner .race { background: #fff; border-radius: 24px; padding: 14px 18px; }
 .banner .rope { max-width: none; }
+.next { font-size: 1.25rem; min-height: 64px; padding: 10px 26px; border-radius: 18px; }
+.jumps { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 4px; }
+.jumps button { min-height: 64px; border-radius: 18px; font-size: 1.1rem; }
 .group { width: 100%; display: grid; gap: 14px; margin-top: 14px; }
+.group h2 { scroll-margin-top: 16px; }
 .group h2 { font-size: 1.8rem; }
 .picks { gap: 22px; }
 .game-pick .window { background: linear-gradient(170deg, #ffe07a, #ffc62e); display: grid; place-items: center; }
@@ -347,6 +351,9 @@ body { background: linear-gradient(#a9d6fb, #e6f3fe 520px); }
 /* On a phone each lesson is one short row, so the list stays short. */
 @media (max-width: 599px) {
   .banner { border-radius: 28px; }
+  .jumps { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .next { width: 100%; }
+  .banner .race .row { width: 100%; }
   .banner .rope { gap: 3px; }
   .banner .float { height: 14px; }
   .picks { gap: 14px; }

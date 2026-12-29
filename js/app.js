@@ -4,7 +4,7 @@
   const main = document.getElementById('main');
 
   // A ready-made lesson: one big card, all of it can be tapped.
-  const COVER = { call: -1, answer: 0, photo: 1, scam: 1, light: 2, popup: 0 }; // Which step makes the best picture. The others use the last screen.
+  const COVER = { call: -1, answer: 0, photo: 1, scam: 1, light: 2, popup: 0, contact: -1, maps: -1, notes: -1, email: 2 }; // Which step makes the best picture. The others use the last screen.
   function readyCard(lesson, i) {
     const done = PT.doneList().includes(lesson.id);
     const last = [].concat(lesson.after).at(-1);
@@ -69,15 +69,24 @@
     const other = id === 'apple' ? 'android' : 'apple';
     const lessons = PT.readyLessons.filter((l) => l.phone === id);
     const count = lessons.filter((l) => PT.doneList().includes(l.id)).length;
+    const next = lessons.find((l) => !PT.doneList().includes(l.id));
+    const earned = PT.earnedPrize(id);
     const title = el('h1', { tabIndex: -1 }, id === 'apple' ? 'Practice on an iPhone' : 'Practice on an Android');
     main.replaceChildren(el('div', { className: 'lessons' },
       el('div', { className: 'banner ' + id }, title,
-        el('p', { className: 'lead' }, count === lessons.length ? 'You finished them all. Great work!' : count ? `You finished ${count} of ${lessons.length}. Keep going!` : 'Pick one. Finish all 12 to get a certificate.'),
-        el('div', { className: 'race' }, PT.rope(lessons.length, count), PT.finishedAll(id) && el('a', { className: 'button', href: '#/prize/' + id }, 'Get your certificate'))),
-      PT.groups.map((group) => el('section', { className: 'group' }, el('h2', {}, group.name),
-        el('ul', { className: 'picks' + (group.kinds.length === 4 ? ' four' : '') },
+        el('p', { className: 'lead' }, count === lessons.length ? 'You finished them all. Great work!' : count ? `You finished ${count} of ${lessons.length}. ${earned ? 'You earned a certificate!' : `Finish ${PT.PRIZE_AT - count} more to get a certificate.`}` : `Pick any lesson. Finish ${PT.PRIZE_AT} to get a certificate.`),
+        el('div', { className: 'race' }, PT.rope(lessons.length, count), el('div', { className: 'row' },
+          next && el('a', { className: 'button main next', href: '#/play/' + next.id }, (count ? 'Next: ' : 'Start here: ') + next.title),
+          earned && el('a', { className: 'button', href: '#/prize/' + id }, 'Get your certificate')))),
+      el('nav', { className: 'jumps', 'aria-label': 'Groups of lessons' }, PT.groups.map((group) => el('button', { type: 'button', onclick: () => {
+        const heading = document.getElementById('group-' + group.id);
+        heading.scrollIntoView({ behavior: PT.calm() ? 'auto' : 'smooth', block: 'start' });
+        heading.focus({ preventScroll: true });
+      } }, group.name))),
+      PT.groups.map((group) => el('section', { className: 'group' }, el('h2', { id: 'group-' + group.id, tabIndex: -1 }, group.name),
+        el('ul', { className: 'picks' + (group.id === 'safe' ? ' four' : '') },
           lessons.filter((l) => group.kinds.includes(l.kind)).map((l) => readyCard(l, lessons.indexOf(l))),
-          group.name === 'Stay safe' && gameCard()))),
+          group.id === 'safe' && gameCard()))),
       el('p', { className: 'small' }, phone.note),
       el('div', { className: 'row' },
         el('a', { className: 'button', href: '#/' + other }, `Switch to ${PT.phones[other].name}`))));
@@ -201,7 +210,7 @@
     } else if (page === 'make') {
       PT.showMaker(main, { id: PT.newId(), title: '', steps: [] });
     } else {
-      const title = page === 'prize' && PT.phones[id] ? (PT.finishedAll(id) ? PT.showPrize(main, id) : showLessons(id)) : PT.phones[page] ? showLessons(page) : page === 'mine' ? await showMine() : showChooser();
+      const title = page === 'prize' && PT.phones[id] ? (PT.earnedPrize(id) ? PT.showPrize(main, id) : showLessons(id)) : PT.phones[page] ? showLessons(page) : page === 'mine' ? await showMine() : showChooser();
       if (!first) title.focus({ preventScroll: true });
     }
     document.body.className = main.querySelector('.player') ? 'playing' : main.querySelector('.chooser') ? 'home' : '';

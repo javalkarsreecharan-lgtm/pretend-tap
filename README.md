@@ -13,12 +13,13 @@ Open <https://javalkarsreecharan-lgtm.github.io/pretend-tap/>. There is nothing 
 ## What it does
 
 1. **Practice.** Hints get stronger: first which way to look, then the helper's hint, then the spot itself.
-2. **Twelve ready-made lessons each for Apple and Android,** in three groups. You really type, slide and tap.
-   - Friends and family: send a text, make a video call, answer a call, send a photo
-   - Everyday phone jobs: turn on the flashlight, take a photo, set an alarm, make it ring louder, make words bigger, get on the Wi-Fi
-   - Stay safe: block a scam text, close a fake warning
+2. **Eighteen ready-made lessons each for Apple and Android,** in four groups. You really type, slide and tap.
+   - Friends and family: send a text, make a video call, answer a call, send a photo, save a phone number, hear a voicemail
+   - Everyday phone jobs: turn on the flashlight, take a photo, set an alarm, get directions, write a shopping list, get on the Wi-Fi
+   - Easier to see and hear: make words bigger, make the screen brighter, make it ring louder
+   - Stay safe: block a scam text, delete a scam email, close a fake warning
 3. **Scam or safe?** A short game about spotting fake texts.
-4. **A certificate** when all twelve lessons are done, to save or print.
+4. **A certificate** after any six lessons, to save or print.
 5. **Make a lesson.** Add your own screenshots, mark the tap spots, cover private info, and share it as a file.
 
 ## What it can't do
@@ -39,6 +40,7 @@ No account and no tracking. Screenshots are never uploaded. A rule in `index.htm
 |---|---|
 | `js/draw.js` | Draws the pretend Apple and Android screens |
 | `js/draw-more.js` | Draws the screens of the newer lessons |
+| `js/draw-daily.js` | Draws the phone list, voicemail, maps, notes, brightness and email screens |
 | `js/wow.js` | The turning phones on the first page and the dark flashlight page |
 | `js/lessons.js` | The steps, words and hints of the ready-made lessons |
 | `js/player.js` | Practice mode and hints |
@@ -74,6 +76,7 @@ Looked up on December 28, 2026. They were read, not tried on real phones yet.
 - Closing a fake warning on iPhone: [iPhone Life](https://www.iphonelife.com/node/273995)
 - Android alarm: [Google Clock Help](https://support.google.com/clock/answer/2840926?hl=en)
 - Flashlight, alarm, ring sound, Wi-Fi, photo and browser screens: Google Images results from Apple Support, 9to5Google, Android Police, Android Authority and others, looked at on December 28, 2026
+- Contacts, voicemail, maps, notes and email screens: Google Images results for iOS 26 and Google's Phone, Maps, Keep and Gmail apps, looked at on December 28, 2026
 - Scam signs: [FTC on scam texts](https://consumer.ftc.gov/articles/how-recognize-and-report-spam-text-messages) and [FTC on surprise texts](https://consumer.ftc.gov/consumer-alerts/2025/04/unexpected-text-scam)
 
 The screens are redrawn by us and made simpler. They have not been compared with phones in our hands yet.

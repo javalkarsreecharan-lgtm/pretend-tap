@@ -1,4 +1,4 @@
-// The ready-made lessons: the same twelve jobs on both kinds of phone.
+// The ready-made lessons: the same eighteen jobs on both kinds of phone.
 // The steps were checked on December 28, 2026. Sources are in README.md.
 (function () {
   const d = PT.draw;
@@ -156,11 +156,115 @@
     after: d.web(phone, 'soup'), result: 'You closed the fake warning, and you never called.',
   });
 
-  // The order on the page, in three groups.
+  // ---- Daily jobs ----
+  const openPhone = (phone, say) => step(d.home(phone), d.appBox(phone, 'Phone'), say, 'It is in the bottom row, on the left. It is green.', HOME);
+
+  const contact = (phone) => ({
+    id: phone + '-contact', phone, title: 'Save a phone number',
+    steps: [
+      openPhone(phone, 'Rosa called you from a new number. Tap Phone.'),
+      step(d.calls(phone), d.newestBox(phone), `Tap ${d.NUMBER}. That is Rosa.`, 'It is the first one in the list. Tap the number, not the small phone picture.', 'A list of your calls', ZOOM),
+      phone === 'apple'
+        ? step(d.stranger, d.createBox, 'Tap Create New Contact.', 'It is blue, in the middle of the page.', 'A page about the new number')
+        : step(d.calls('android', { open: true }), d.addBox, 'Tap Add contact.', 'It is right under the number, on the left.', 'Three small buttons under the number', STAY),
+      step(d.newContact(phone, ''), d.keyBox('r'), 'Spell "Rosa". Tap R, O, S, A.', 'R and O are in the top row. S and A are in the middle row.', 'A page for the name, with a keyboard', {
+        move: 'up', type: { word: 'Rosa', keys: [...'rosa'].map(d.keyBox), draw: (n) => d.newContact(phone, 'Rosa'.slice(0, n)) },
+      }),
+      step(d.newContact(phone, 'Rosa'), d.saveName(phone), phone === 'apple' ? 'Tap the check mark to save.' : 'Tap Save.', phone === 'apple' ? 'It is blue, in the top right corner.' : 'It is in the top right corner.', 'The name is typed', STAY),
+    ],
+    after: d.calls(phone, { saved: true }), result: 'Rosa is saved. Next time she calls, you will see her name.',
+  });
+
+  const voicemail = (phone) => ({
+    id: phone + '-voicemail', phone, title: 'Hear a voicemail',
+    steps: [
+      openPhone(phone, 'You missed a call. Tap Phone.'),
+      ...(phone === 'apple' ? [
+        step(d.calls('apple'), d.filterBox, 'Tap the three lines.', 'They are in the top right corner. On some iPhones, Voicemail is at the bottom instead.', 'A list of your calls', ZOOM),
+        step(d.calls('apple', { menu: true }), d.voicemailRow, 'Tap Voicemail.', 'It is in the middle of the small menu.', 'A small menu', STAY),
+      ] : [
+        step(d.calls('android'), d.voicemailTab, 'Tap Voicemail.', 'It is in the bottom right corner.', 'A list of your calls', ZOOM),
+      ]),
+      step(d.voicemails(phone, 0), d.messageBox(phone), 'Tap the message from Dr. Lee.', 'It is the first one.', 'A list of voicemails', STAY),
+      step(d.voicemails(phone, 1), d.playBox(phone), 'Tap the blue play button.', 'It is a blue circle with a white triangle.', 'A voicemail with its words written below', phone === 'apple' ? {} : STAY),
+    ],
+    after: d.voicemails(phone, 2), result: 'You heard the message. You can read it on the screen, too.',
+    speak: 'Hello, this is Doctor Lee\'s office. We will see you Tuesday at 9. Please bring your glasses.',
+  });
+
+  const maps = (phone) => ({
+    id: phone + '-maps', phone, title: 'Get directions',
+    steps: [
+      step(d.home(phone), d.appBox(phone, 'Maps'), 'Tap Maps.', 'It has a red pin on a small map.', HOME),
+      ...(phone === 'apple' ? [
+        step(d.maps('apple', 'home'), d.mapsBox.apple.home, 'You need to see Dr. Lee. Tap Dr. Lee.', 'It is under Places. It is red with a white cross.', 'A map with some saved places', ZOOM),
+        step(d.maps('apple', 'place'), d.mapsBox.apple.place, 'Tap the blue button with a car.', 'It is wide, and it says 12 min.', 'A page about the doctor\'s office', STAY),
+        step(d.maps('apple', 'route'), d.mapsBox.apple.route, 'There is your way, in blue. Tap GO.', 'It is green, in the bottom right corner.', 'A map with a blue line to the doctor', STAY),
+      ] : [
+        step(d.maps('android', 'home'), d.mapsBox.android.home, 'Tap the search box.', 'It is at the top. It says "Search here".', 'A map', ZOOM),
+        step(d.maps('android', 'search'), d.mapsBox.android.search, 'You need to see Dr. Lee. Tap Dr. Lee office.', 'It is the first one under Recent.', 'A list of places', STAY),
+        step(d.maps('android', 'place'), d.mapsBox.android.place, 'Tap Directions.', 'It is a dark blue button on the left.', 'A page about the doctor\'s office', STAY),
+        step(d.maps('android', 'route'), d.mapsBox.android.route, 'There is your way, in blue. Tap Start.', 'It is dark blue, near the bottom.', 'A map with a blue line to the doctor', STAY),
+      ]),
+    ],
+    after: d.maps(phone, 'going'), result: 'The phone will tell you every turn.',
+  });
+
+  const notes = (phone) => ({
+    id: phone + '-notes', phone, title: 'Write a shopping list',
+    steps: [
+      step(d.home(phone), d.appBox(phone, 'Notes'), 'Tap Notes.', 'It looks like a small yellow and white notepad.', HOME),
+      ...(phone === 'apple' ? [
+        step(d.notes('apple'), d.penBox('apple'), 'Tap the pencil to start a new note.', 'It is in the bottom right corner.', 'A list of your notes', ZOOM),
+      ] : [
+        step(d.notes('android'), d.penBox('android'), 'Tap the plus sign to start a new note.', 'It is in the bottom right corner.', 'Your notes', ZOOM),
+        step(d.notes('android', { menu: true }), d.textBox, 'Tap Text.', 'It is right above the X.', 'A small menu', STAY),
+      ]),
+      step(d.writing(phone, ''), d.keyBox('m'), 'Spell "Milk". Tap M, I, L, K.', 'M is in the bottom row. I is in the top row. L and K are in the middle row.', 'An empty note and a keyboard', {
+        type: { word: 'Milk', keys: [...'milk'].map(d.keyBox), draw: (n) => d.writing(phone, 'Milk'.slice(0, n)) },
+      }),
+      step(d.writing(phone, 'Milk'), d.doneBox(phone), phone === 'apple' ? 'Tap the check mark. You are done.' : 'Tap the arrow to go back. It saves by itself.', phone === 'apple' ? 'It is yellow, in the top right corner.' : 'It is in the top left corner.', 'Your note says Milk', STAY),
+    ],
+    after: d.notes(phone, { added: true }), result: 'Your list is saved. Take the phone to the store!',
+  });
+
+  const bright = (phone) => {
+    const apple = phone === 'apple';
+    return {
+      id: phone + '-bright', phone, title: 'Make the screen brighter',
+      steps: [
+        step(d.dimPull(phone, 0), apple ? box(284, 6, 92, 350) : box(149, 6, 92, 350), apple ? 'The screen is too dark! Slide down from the top right corner.' : 'The screen is too dark! Slide down from the top.', apple ? 'Put your finger on the round arrow and pull it down.' : 'Pull the round arrow down. On a real phone, you may need to do it two times.', 'A phone screen that is too dark', {
+          slide: { from: apple ? d.at(330, 42) : d.at(195, 42), to: apple ? d.at(330, 330) : d.at(195, 330), size: 66 / 390, knob: d.KNOBS.down, way: 'down', draw: (t) => d.dimPull(phone, t) },
+        }),
+        step(d.bright(phone, 0), d.sunBox(phone), apple ? 'Find the little sun. Slide it up.' : 'Find the little sun. Slide the bar to the right.', apple ? 'Put your finger on the round arrow and push it up.' : 'Put your finger on the small upright bar and move it to the right.', 'Quick buttons and a slider with a sun', {
+          move: 'stay', slide: { ...d.sunSlide(phone), size: 66 / 390, knob: apple ? d.KNOBS.up : d.KNOBS.bar, way: apple ? 'up' : undefined, draw: (t) => d.bright(phone, t) },
+        }),
+      ],
+      after: d.bright(phone, 1, true), result: 'Now the screen is easy to see.',
+    };
+  };
+
+  const email = (phone) => ({
+    id: phone + '-email', phone, title: 'Delete a scam email',
+    steps: [
+      step(d.home(phone), d.appBox(phone, 'Mail'), 'Tap Mail.', 'It is blue with a white envelope.', HOME),
+      step(d.inbox(phone, false), d.prizeBox(phone), 'A stranger says you won money. Tap that email.', 'It is the first one.', 'A list of emails', ZOOM),
+      ...(phone === 'apple' ? [
+        step(d.prize('apple', false), d.binBox, 'It wants your bank number. That is a scam! Tap the trash can.', 'It is in the bottom left corner. Don\'t tap the green button.', 'An email that asks for your bank number'),
+      ] : [
+        step(d.prize('android', false), d.mailDots, 'It wants your bank number. That is a scam! Tap the three dots.', 'They are in the top right corner. Don\'t tap the green button.', 'An email that asks for your bank number'),
+        step(d.prize('android', true), d.spamBox, 'Tap Report spam.', 'It is red, at the end of the small menu.', 'A small menu', STAY),
+      ]),
+    ],
+    after: d.inbox(phone, true), result: 'The scam email is gone. Real prizes never ask you to pay first.',
+  });
+
+  // The order on the page, in four groups.
   PT.groups = [
-    { name: 'Friends and family', kinds: ['text', 'call', 'answer', 'share'] },
-    { name: 'Everyday phone jobs', kinds: ['light', 'photo', 'alarm', 'loud', 'size', 'wifi'] },
-    { name: 'Stay safe', kinds: ['scam', 'popup'] },
+    { id: 'people', name: 'Friends and family', kinds: ['text', 'call', 'answer', 'share', 'contact', 'voicemail'] },
+    { id: 'jobs', name: 'Everyday phone jobs', kinds: ['light', 'photo', 'alarm', 'maps', 'notes', 'wifi'] },
+    { id: 'easy', name: 'Easier to see and hear', kinds: ['size', 'bright', 'loud'] },
+    { id: 'safe', name: 'Stay safe', kinds: ['scam', 'email', 'popup'] },
   ];
   const ORDER = PT.groups.flatMap((g) => g.kinds);
 
@@ -249,7 +353,7 @@
       ],
       after: d.chatList('android', ['maya', 'tom']), result: 'That number is blocked.',
     },
-    ...['apple', 'android'].flatMap((phone) => [light, alarm, loud, wifi, share, popup].map((make) => make(phone))),
+    ...['apple', 'android'].flatMap((phone) => [light, alarm, loud, wifi, share, popup, contact, voicemail, maps, notes, bright, email].map((make) => make(phone))),
   ].map((lesson) => ({ ...lesson, kind: lesson.id.split('-')[1], ready: true }))
     .sort((a, b) => (a.phone === b.phone ? ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind) : a.phone === 'apple' ? -1 : 1));
 

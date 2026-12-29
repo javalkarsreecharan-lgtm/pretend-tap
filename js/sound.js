@@ -36,6 +36,7 @@
     ring: () => [0, 0.45].forEach((s) => { note(784, s, 0.35, 0.07); note(988, s, 0.35, 0.07); }),
   };
 
+  PT.soundIsOn = () => soundOn;
   PT.sound = function (name) {
     if (!soundOn || !SOUNDS[name]) return;
     try {

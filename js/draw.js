@@ -86,12 +86,15 @@
 
   // ---- Home screens ----
   const COLUMNS = [60, 150, 240, 330];
-  const GRID = ['Calendar', 'Photos', 'Clock', 'Weather', 'Maps', 'Notes', 'Music', 'Settings'];
+  const GRID = {
+    apple: ['Calendar', 'Photos', 'Clock', 'Weather', 'Maps', 'Notes', 'Music', 'Settings'],
+    android: ['Calendar', 'Photos', 'Clock', 'Weather', 'Maps', 'Notes', 'Mail', 'Settings'],
+  };
   const BOTTOM = { apple: ['Phone', 'Mail', 'Messages', 'Camera'], android: ['Phone', 'Messages', 'Web', 'Camera'] };
   function spotOf(phone, name) {
     const low = BOTTOM[phone].indexOf(name);
     if (low >= 0) return { cx: COLUMNS[low], cy: phone === 'apple' ? 726 : 654 };
-    const i = GRID.indexOf(name);
+    const i = GRID[phone].indexOf(name);
     return { cx: COLUMNS[i % 4], cy: (phone === 'apple' ? 300 : 436) + Math.floor(i / 4) * 102 };
   }
   const widgets = rect(26, 68, 160, 156, 'url(#day)', 26, SOFT) + circle(142, 108, 21, '#ffd34d') + text(44, 104, 'Today', 16, '#123a63', 'start', 700) + text(42, 152, '64°', 44, '#123a63') + text(44, 184, 'Sunny', 15, '#123a63', 'start', 600) + text(44, 205, 'A nice day to call Maya', 10.5, '#123a63') +
@@ -101,11 +104,11 @@
     ? widgets + rect(148, 634, 94, 30, 'rgba(255,255,255,.28)', 15) + line('M168 653l4 4M170 647a5 5 0 1 1-10 0 5 5 0 0 1 10 0', '#fff', 2) + text(204, 654, 'Search', 14, '#fff', 'middle', 600) +
       rect(12, 678, 366, 98, 'rgba(255,255,255,.3)', 38, 'stroke="#fff" stroke-opacity=".35"')
     : text(28, 96, SHORT_DAY, 25, '#fff') + circle(37, 125, 8, '#ffd34d') + text(54, 131, '64°F', 17, '#fff') + rect(20, 712, 350, 58, '#eef3ea', 29, SOFT) + line('M52 745l7 7M54 737a9 9 0 1 1-18 0 9 9 0 0 1 18 0', GRAY, 3) + text(76, 747, 'Search', 18, GRAY) + move(336, 741, 0.8, MARK('mic', GRAY))) +
-    [...GRID, ...BOTTOM[phone]].map((n) => { const p = spotOf(phone, n); return icon(phone, n, p.cx, p.cy, GRID.includes(n)); }).join('');
+    [...GRID[phone], ...BOTTOM[phone]].map((n) => { const p = spotOf(phone, n); return icon(phone, n, p.cx, p.cy, GRID[phone].includes(n)); }).join('');
   const home = (phone) => screen(phone, '#1c1737', homeBody(phone), '#fff');
   const appBox = (phone, name) => {
     const { cx, cy } = spotOf(phone, name);
-    return box(cx - 38, cy - 38, 76, GRID.includes(name) ? 94 : 76);
+    return box(cx - 38, cy - 38, 76, GRID[phone].includes(name) ? 94 : 76);
   };
 
   // ---- Line symbols, drawn around 0,0 ----
@@ -348,6 +351,7 @@
   const knob = (body) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 66 66"><defs>${DEFS}</defs>${body}</svg>`);
   const KNOBS = {
     dot: knob(DOT), bar: knob(BAR),
+    up: knob(circle(33, 33, 27, '#fff', 'fill-opacity=".94" stroke="#0f4c9c" stroke-width="5"') + line('M33 47V21m-11 11l11-11 11 11', '#0f4c9c', 6)),
     down: knob(circle(33, 33, 27, '#fff', 'fill-opacity=".94" stroke="#0f4c9c" stroke-width="5"') + line('M33 19v26m-11-11l11 11 11-11', '#0f4c9c', 6)),
     apple: knob(circle(33, 33, 33, '#fff') + mark('phone', 33, 33, '#27a746', 1.4)),
     android: knob(rect(0, 5, 66, 56, '#fff', 28) + mark('phone', 33, 33, '#1c7c3c', 1.2)),
@@ -437,6 +441,6 @@
   const chip = (name) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-36 -36 72 72"><defs>${DEFS}</defs>${icon('apple', name, 0, 0)}</svg>`);
 
   // draw-more.js uses the same tools for the newer lessons.
-  PT.kit = { W, H, INK, GRAY, BLUE, RED, TIME, SHORT_DAY, SOFT, TOP, APPS, rect, circle, shape, line, text, move, inside, screen, homeBody, icon, mark, glass, toggle, photoOf, letterFace, chat, chatTop, bubble, typing, keyboard, crop, DOT, BAR };
+  PT.kit = { W, H, INK, GRAY, BLUE, RED, TIME, SHORT_DAY, SOFT, TOP, APPS, rect, circle, shape, line, text, move, inside, screen, homeBody, icon, mark, glass, toggle, photoOf, letterFace, nobody, chat, chatTop, bubble, typing, keyboard, crop, DOT, BAR };
   PT.draw = { chip, box, at, appBox, rowBox, settingsBox, home, chatList, chat, typed, sent, inCall, endCallBox, callMenu, settings, slider, SLIDE, KNOBS, keyBox, ringing, phoneCall, callBox, cameraApp, smallBox, shotBox, photo, scamChat, contactPage, blockBox, appleSure, androidMenu, androidSure, gameArt };
 })();

@@ -91,8 +91,8 @@
   // Something to drag, such as the answer slider. t is how far it went, 0 to 1.
   function makeKnob(slide, phone, picture, tell) {
     const { from, to } = slide;
-    const down = slide.way === 'down'; // Everything else slides to the right.
-    const way = down ? 'pull it down' : 'move it to the right';
+    const down = slide.way === 'down' || slide.way === 'up'; // Everything else slides to the right.
+    const way = { down: 'pull it down', up: 'push it up' }[slide.way] || 'move it to the right';
     const knob = el('div', { className: 'knob', 'aria-hidden': 'true' }, el('img', { src: slide.knob, alt: '', draggable: false }));
     let t = 0;
     let start = null;
@@ -129,7 +129,7 @@
       const saidNo = t < -0.6;
       put(0);
       if (event.type !== 'pointerup') return;
-      tell.miss(saidNo ? slide.no : far < 8 ? `Right place! Now keep your finger down and ${way}.` : `Almost! Keep going, all the way ${down ? 'down' : 'to the right'}.`);
+      tell.miss(saidNo ? slide.no : far < 8 ? `Right place! Now keep your finger down and ${way}.` : `Almost! Keep going, all the way ${slide.way || 'to the right'}.`);
     };
     knob.addEventListener('pointerup', letGo);
     knob.addEventListener('pointercancel', letGo);
@@ -218,7 +218,7 @@
       function showSpot() {
         shown = true;
         phone.classList.add('show');
-        talk(slide ? `Slide it ${slide.way === 'down' ? 'down' : 'to the right'}. If sliding is hard, just tap inside the red ring.` : 'Tap the part with the red ring.', 'point');
+        talk(slide ? `Slide it ${slide.way || 'to the right'}. If sliding is hard, just tap inside the red ring.` : 'Tap the part with the red ring.', 'point');
       }
 
       function miss(words) {
@@ -264,20 +264,25 @@
     function showEnd() {
       PT.night(false);
       PT.markDone(lesson.id);
-      PT.sound('win');
+      if (lesson.speak && PT.soundIsOn()) speak(lesson.speak);
+      else PT.sound('win');
       const title = el('h1', { tabIndex: -1 }, 'You did it!');
       const party = el('div', { className: 'party' }, bob('jump'));
       const others = lesson.phone ? PT.readyLessons.filter((l) => l.phone === lesson.phone && !PT.doneList().includes(l.id)) : [];
       const prize = lesson.phone && !others.length;
+      const earned = lesson.phone && !prize && PT.earnedPrize(lesson.phone);
+      const justNow = earned && PT.readyLessons.filter((l) => l.phone === lesson.phone).length - others.length === PT.PRIZE_AT;
       const frames = lesson.after ? [].concat(lesson.after).map((f) => (typeof f === 'string' ? { img: f } : f)) : [];
       const last = frames.length > 0 && el('img', { src: frames[0].img, alt: 'The phone after your last tap' });
       main.replaceChildren(el('div', { className: 'end' },
         el('div', { className: 'endwords' }, party, title,
           el('p', {}, lesson.result || `You finished "${lesson.title}".`),
           prize && el('p', {}, 'That was the last one. You finished them all!'),
+          justNow && el('p', {}, `That makes ${PT.PRIZE_AT}! You earned a certificate.`),
           el('div', { className: 'row' },
             prize ? el('a', { className: 'button main', href: '#/prize/' + lesson.phone }, 'Get your certificate')
               : others.length > 0 && el('a', { className: 'button main', href: '#/play/' + others[0].id }, 'Next: ' + others[0].title),
+            justNow && el('a', { className: 'button', href: '#/prize/' + lesson.phone }, 'Get your certificate'),
             el('a', { className: 'button', href: homePage }, 'Pick another lesson'),
             el('button', { type: 'button', onclick: () => { index = 0; showStep(''); } }, 'Practice again')),
           lesson.phone && el('p', { className: 'small' }, PT.phones[lesson.phone].note)),

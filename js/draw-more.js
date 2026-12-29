@@ -30,14 +30,14 @@
   const col = (i) => 66 + i * 86;
   const row = (i) => 140 + i * 86;
   const DIM = 'rgba(255,255,255,.2)';
-  const control = (on) => rect(0, 0, W, H, '#1f2546') + `<g filter="url(#haze)">${circle(60, 200, 150, '#33508c') + circle(350, 640, 170, '#7a4a5c') + circle(80, 720, 120, '#3a2f5c')}</g>` +
+  const control = (on, light = 0.6) => rect(0, 0, W, H, '#1f2546') + `<g filter="url(#haze)">${circle(60, 200, 150, '#33508c') + circle(350, 640, 170, '#7a4a5c') + circle(80, 720, 120, '#3a2f5c')}</g>` +
     mark('plus', 40, 78, '#fff', 0.9) + `<circle cx="350" cy="78" r="8" fill="none" stroke="#fff" stroke-width="2.400"/>` + rect(348.5, 67, 3, 11, '#fff', 1.5) +
     rect(28, 102, 162, 162, DIM, 40) + rect(200, 102, 162, 162, DIM, 40) +
     [['plane', 0, 0, '#ffffff33'], ['share', 1, 0, '#2a7de1'], ['wifi', 0, 1, '#2a7de1'], ['bluetooth', 1, 1, '#2a7de1']].map(([m, x, y, c]) => circle(70 + x * 78, 144 + y * 78, 30, c) + mark(m, 70 + x * 78, 144 + y * 78, '#fff')).join('') +
     text(281, 166, 'Not Playing', 16, '#fff', 'middle', 600) + more('play', 283, 216, '#fff') + move(238, 216, -0.55, shape('M-7-10L10 0-7 10zM10-10L27 0 10 10z', '#c9cfdf')) + move(324, 216, 0.55, shape('M-7-10L10 0-7 10zM10-10L27 0 10 10z', '#c9cfdf')) +
     circle(col(0), row(2), 36, DIM) + more('lock', col(0), row(2), '#fff') + circle(col(1), row(2), 36, DIM) + mark('bell', col(1), row(2), '#fff') +
     rect(30, row(3) - 36, 158, 72, DIM, 36) + more('moon', 66, row(3), '#fff') + text(94, row(3) + 6, 'Focus', 17, '#fff', 'start', 600) +
-    [[2, 0.6, 'sun', '#f0a020'], [3, 0.5, 'speaker', '#2a7de1']].map(([i, much, m, c]) => inside('s' + i, `<rect x="${col(i) - 36}" y="${row(2) - 36}" width="72" height="158" rx="36"/>`, rect(col(i) - 36, row(2) - 36, 72, 158, DIM) + rect(col(i) - 36, row(2) - 36 + 158 * (1 - much), 72, 158, '#fff')) + mark(m, col(i), row(3) + 6, c)).join('') +
+    [[2, light, 'sun', '#f0a020'], [3, 0.5, 'speaker', '#2a7de1']].map(([i, much, m, c]) => inside('s' + i, `<rect x="${col(i) - 36}" y="${row(2) - 36}" width="72" height="158" rx="36"/>`, rect(col(i) - 36, row(2) - 36, 72, 158, DIM) + rect(col(i) - 36, row(2) - 36 + 158 * (1 - much), 72, 158, '#fff')) + mark(m, col(i), row(3) + 6, c)).join('') +
     [['torch', on ? '#fff' : DIM, on ? '#5a3fd6' : '#fff'], ['timer', DIM, '#fff'], ['tabs', DIM, '#fff']].map(([m, c, ink], i) => circle(col(i), row(4), 36, c) + more(m, col(i), row(4), ink, 1.15)).join('') + circle(col(3), row(4), 36, DIM) + move(col(3), row(4) - 1, 0.68, APPS.Camera[2].replaceAll('#23262e', '#ffffff'));
   const tile = (x, y, m, name, small, on) => rect(x, y, 170, 68, on ? '#c5e8df' : '#24393d', on ? 22 : 34) + m(x + 32, y + 34, on ? '#0c2b2c' : '#e9f3f2') + text(x + 58, y + (small ? 30 : 40), name, 16.5, on ? '#0c2b2c' : '#e9f3f2', 'start', 600) + (small ? text(x + 58, y + 50, small, 13, on ? '#23484a' : '#b8cbcb') : '');
   const m1 = (name) => (x, y, c) => mark(name, x, y, c);
@@ -203,5 +203,6 @@
   const crossBox = (phone) => box(16 + 124, TABS[phone], 50, 46);
   const soupBox = (phone) => box(16, TABS[phone], 174, 284);
 
+  Object.assign(PT.kit, { more, control, tile, tick: m1 }); // For draw-daily.js.
   Object.assign(PT.draw, { pull, torch, torchBox, alarms, plusBox, WHEEL, wheel, saveBox, dial, hourBox, okBox, LOUD, loud, wifiList, wifiBox, wifiPass, joinBox, photos, dogBox, GRID_TOP, PICK_TOP, shareSheet, friendBox, newMessage, sendBox, picker, sendPill, pictureIcon, photoSent, web, webMenu, allTabsBox, tabs, crossBox, soupBox });
 })();

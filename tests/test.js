@@ -51,8 +51,8 @@ const shots = process.env.SHOTS;
     const slide = async (part) => {
       await landed();
       const [x1, y1, x2, y2] = await page.locator('.knob').evaluate((k, p) => {
-        const step = PT.readyLessons.find((l) => location.hash.endsWith(l.id)).steps.find((s) => s.slide);
-        const down = step.slide.way === 'down';
+        const step = PT.readyLessons.find((l) => location.hash.endsWith(l.id)).steps[parseInt(document.querySelector('.count').textContent.slice(5), 10) - 1];
+        const down = ['down', 'up'].includes(step.slide.way);
         const far = down ? k.parentElement.clientHeight * (step.slide.to.y - step.slide.from.y) : k.parentElement.clientWidth * (step.slide.to.x - step.slide.from.x);
         const r = k.getBoundingClientRect();
         const x = r.left + r.width / 2;
@@ -79,9 +79,9 @@ const shots = process.env.SHOTS;
     await page.getByRole('link', { name: 'Switch to Android' }).click();
     await page.getByRole('heading', { name: 'Practice on an Android' }).waitFor();
     check(`${size}: can pick and switch phones`, true);
-    for (let n = 0; n < 24; n += 1) {
-      await page.goto(url + (n < 12 ? '#/apple' : '#/android'));
-      await page.locator('.pick a').nth(n % 12).click();
+    for (let n = 0; n < 36; n += 1) {
+      await page.goto(url + (n < 18 ? '#/apple' : '#/android'));
+      await page.locator('.pick a').nth(n % 18).click();
       const steps = await page.evaluate((i) => PT.readyLessons[i].steps.map((s) => ({ ...s.box, slide: Boolean(s.slide), keys: s.type && s.type.keys })), n);
       for (let i = 0; i < steps.length; i += 1) {
         await page.getByText(`Step ${i + 1} of ${steps.length}`).waitFor();
@@ -92,19 +92,33 @@ const shots = process.env.SHOTS;
         }
         await shot(`lesson${n + 1}-step${i + 1}`);
         const dark = await page.evaluate(() => document.documentElement.classList.contains('night'));
-        const wantDark = n % 12 === 4 && i === 2;
+        const wantDark = n % 18 === 6 && i === 2;
         if (dark || wantDark) check(`${size}: lesson ${n + 1} goes dark only for the flashlight`, dark && wantDark);
         if (steps[i].slide) await slide(1);
         else for (const k of steps[i].keys || [steps[i]]) await tapAt(k.x + k.w / 2, k.y + k.h / 2);
       }
       await page.getByRole('heading', { name: 'You did it!' }).waitFor();
       check(`${size}: lesson ${n + 1} can be finished`, true);
+      if (n === 0) {
+        await page.goto(url + '#/apple');
+        check(`${size}: the big button goes to the next lesson`, await page.locator('.next').getAttribute('href') === '#/play/apple-call');
+        check(`${size}: no certificate yet`, await page.getByRole('link', { name: 'Get your certificate' }).count() === 0);
+        await page.getByRole('button', { name: 'Stay safe' }).click();
+        await page.waitForFunction(() => document.querySelector('#group-safe').getBoundingClientRect().top < innerHeight / 2);
+        check(`${size}: group buttons jump down the page`, true);
+      }
+      if (n === 5) {
+        await page.getByText('You earned a certificate.').waitFor();
+        await page.getByRole('link', { name: 'Get your certificate' }).click();
+        await page.getByRole('heading', { name: 'You earned this!' }).waitFor();
+        check(`${size}: six lessons earn a certificate`, true);
+      }
     }
     await page.waitForTimeout(1500);
     await shot('end');
     await page.getByRole('link', { name: 'Pick another lesson' }).click();
     await page.getByText('You finished them all. Great work!').waitFor();
-    check(`${size}: finished lessons get a badge`, (await page.locator('.tick').count()) === 12);
+    check(`${size}: finished lessons get a badge`, (await page.locator('.tick').count()) === 18);
     await shot('lessons');
 
     // The certificate.
