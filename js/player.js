@@ -44,7 +44,7 @@
     const beside = matchMedia('(min-width: 760px)').matches;
     const top = beside ? document.querySelector('.player').getBoundingClientRect().top + window.scrollY + 12
       : phone.getBoundingClientRect().top + window.scrollY;
-    phone.firstChild.style.maxHeight = Math.max(320, window.innerHeight - top - 46) + 'px';
+    phone.firstChild.style.maxHeight = Math.max(250, window.innerHeight - top - 46) + 'px';
   }
   window.addEventListener('resize', fitPicture);
   document.fonts.ready.then(fitPicture);
@@ -149,6 +149,7 @@
     let misses = 0;
     let locked = false;
     let lastPicture = '';
+    let early = null; // The next picture, made ready while the praise shows. Safari shows black until a picture is ready.
 
     function showStep(praise) {
       const step = lesson.steps[index];
@@ -163,7 +164,10 @@
       const say = el('h1', { className: 'say', tabIndex: -1 }, step.say);
       const note = el('p', { className: 'bubble', role: 'status' }, step.light ? 'Move your finger or mouse. The light follows you!' : index ? (praise || '') + ' Here is the next one.' : 'Hi, I am Bob! You can\'t break anything here.');
       const helper = bob('');
-      const picture = el('img', { src: step.img, alt: step.alt || 'Picture of the phone screen', draggable: false });
+      const picture = early && early.step === step ? early.picture : el('img', { src: step.img });
+      early = null;
+      picture.alt = step.alt || 'Picture of the phone screen';
+      picture.draggable = false;
       const spot = el('button', { type: 'button', className: 'spot', 'aria-label': 'The right spot' });
       const phone = el('div', { className: 'phone ' + (lesson.phone || '') }, picture, spot);
       PT.placeBox(spot, box);
@@ -198,6 +202,11 @@
           flash.animate([{ opacity: 0.9 }, { opacity: 0 }], { duration: 350 }).onfinish = () => flash.remove();
         } else {
           PT.splash(phone, (known ? event.clientX : r.left + r.width / 2) - frame.left, (known ? event.clientY : r.top + r.height / 2) - frame.top, 12, 80);
+        }
+        const after = lesson.steps[index + 1];
+        if (after) {
+          early = { step: after, picture: el('img', { src: after.img }) };
+          early.picture.decode().catch(() => {});
         }
         setTimeout(() => {
           if (!phone.isConnected) return; // They left the lesson.

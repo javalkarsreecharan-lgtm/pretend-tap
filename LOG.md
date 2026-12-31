@@ -61,3 +61,15 @@
 - A slide could get stuck if the browser lost its hold on the arrow. Found on the live site. Now the whole window notices when you let go.
 
 **Next:** try it on a real iPhone and a real Android phone.
+
+## December 31, 2026
+
+**Sreecharan decided:** keep working.
+
+**AI (Claude) did:** tested the site in WebKit, the engine inside Safari, at iPhone and iPad sizes. All 36 lessons, the game, the certificate and the lesson maker work there. It was WebKit on Linux, not a real iPhone.
+
+**Broke, then fixed:**
+- On the smallest iPhone, the bottom of the pretend phone was off the screen. Now every lesson fits.
+- The pretend phones flashed black for a moment on the first page. Now each picture is ready before it shows.
+
+**Next:** try it on a real iPhone and a real Android phone.

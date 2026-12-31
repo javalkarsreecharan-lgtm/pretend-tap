@@ -51,9 +51,14 @@
       phones.forEach((phone, i) => {
         const list = show(phone.classList.contains('apple') ? 'apple' : 'android');
         const picture = phone.querySelector('.phone > img');
-        phone.querySelector('.phone').style.backgroundImage = `url("${picture.src}")`;
-        picture.src = list[(shown + i * 2) % list.length];
-        picture.animate([{ transform: 'translateX(100%)' }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+        // Safari shows black until a picture is ready, so get it ready first.
+        const next = el('img', { src: list[(shown + i * 2) % list.length], alt: '' });
+        next.decode().catch(() => {}).then(() => {
+          if (!picture.isConnected) return;
+          phone.querySelector('.phone').style.backgroundImage = `url("${picture.src}")`;
+          picture.replaceWith(next);
+          next.animate([{ transform: 'translateX(100%)' }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+        });
       });
     })(begin);
   };

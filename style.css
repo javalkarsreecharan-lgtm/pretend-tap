@@ -178,6 +178,16 @@ input::placeholder { color: #5f6e84; opacity: 1; }
   .bob { width: 50px; height: 50px; }
   .bubble { font-size: 0.95rem; padding: 6px 12px; line-height: 1.4; min-height: calc(2.8em + 12px); }
 }
+/* Small phones, such as an iPhone SE: less around the picture, so all of it fits. */
+@media (max-width: 759px) and (max-height: 620px) {
+  .playing main { padding-top: 0; }
+  .player, .coach { gap: 6px; }
+  .player .bob { display: none; }
+  .player .bubble { min-height: 0; padding: 4px 12px; }
+  .player .bubble::before { display: none; }
+  .say { font-size: 1.25rem; line-height: 1.2; }
+  .tools button { min-height: 44px; padding: 2px 6px; }
+}
 @media (min-width: 760px) {
   .player { grid-template-columns: minmax(340px, 1fr) minmax(0, auto); gap: 48px; align-items: center; padding-top: 12px; }
   .coach { gap: 22px; }

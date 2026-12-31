@@ -158,6 +158,19 @@ const shots = process.env.SHOTS;
     await page.getByRole('heading', { name: 'You did it!' }).waitFor();
     await page.reload();
 
+    // A small phone, such as an iPhone SE: the whole pretend phone must fit.
+    if (touch) {
+      await page.setViewportSize({ width: 375, height: 550 });
+      const cut = [];
+      for (const id of await page.evaluate(() => PT.readyLessons.map((l) => l.id))) {
+        await page.goto(url + '#/play/' + id);
+        await page.waitForFunction((i) => location.hash.endsWith(i) && document.querySelector('.player'), id);
+        if (await page.locator('.phone').evaluate((x) => x.getBoundingClientRect().bottom > innerHeight)) cut.push(id);
+      }
+      check(`${size}: every lesson fits on a small phone ${cut}`, cut.length === 0);
+      await page.setViewportSize(viewport);
+    }
+
     // Typing: a wrong key does nothing, and the keyboard alone can do it.
     await page.goto(url + '#/play/apple-text');
     for (let i = 0; i < 3; i += 1) {
