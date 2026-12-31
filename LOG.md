@@ -72,4 +72,13 @@
 - On the smallest iPhone, the bottom of the pretend phone was off the screen. Now every lesson fits.
 - The pretend phones flashed black for a moment on the first page. Now each picture is ready before it shows.
 
+**Later that day**
+
+**Sreecharan decided:** add more lessons.
+
+**AI (Claude) did:** picked and built eight more lessons for each phone (talk instead of typing, read tiny words, connect headphones, turn off airplane mode, set a timer, save a date, hang up on a scam call, update the phone) after looking at real screenshots. That makes 26 for each phone, still in four groups. The calendar lesson always uses the next real Sunday. The Android update lesson teaches how to move a long list up.
+
+**Broke, then fixed:**
+- The certificate ran out of room for 26 lessons. Now a long list gets smaller letters.
+
 **Next:** try it on a real iPhone and a real Android phone.

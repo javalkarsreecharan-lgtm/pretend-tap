@@ -1,5 +1,5 @@
-// The ready-made lessons: the same eighteen jobs on both kinds of phone.
-// The steps were checked on December 28, 2026. Sources are in README.md.
+// The ready-made lessons: the same twenty-six jobs on both kinds of phone.
+// The steps were checked on December 28 and 31, 2026. Sources are in README.md.
 (function () {
   const d = PT.draw;
   const { box } = d;
@@ -259,12 +259,150 @@
     after: d.inbox(phone, true), result: 'The scam email is gone. Real prizes never ask you to pay first.',
   });
 
+  // ---- Talking, reading, headphones, timers and more ----
+  const talk = (phone) => ({
+    id: phone + '-talk', phone, title: 'Talk instead of typing',
+    steps: [
+      openMessages(phone), openMaya(phone),
+      step(d.chat(phone), phone === 'apple' ? box(62, 716, 316, 58) : box(12, 714, 308, 60), 'Tap the box where you type.', `It is at the bottom. It says "${phone === 'apple' ? 'iMessage' : 'Text message'}".`, 'Your chat with Maya'),
+      step(d.talk(phone, false), d.micBox(phone), 'Tap the microphone. It lets you talk and not type.', phone === 'apple' ? 'It is in the bottom right corner, under the keyboard.' : 'It is on the right, just above the keyboard.', 'A keyboard at the bottom of your chat', STAY),
+      step(d.talk(phone, true), d.talkSend(phone), 'You say, "See you Sunday!" and the words show up. Tap the blue button to send.', 'It is a blue circle at the end of your words. We are only pretending, so nobody is listening.', 'Your words are in the box and the microphone is on', STAY),
+    ],
+    after: [{ img: d.spoken(phone, 0), wait: 1800 }, { img: d.spoken(phone, 1), sound: 'tap' }], result: 'You sent a text with your voice.',
+  });
+
+  const magnify = (phone) => {
+    const swap = { Weather: 'Magnifier' };
+    const find = phone === 'apple' ? 'On a real iPhone, slide down on the home screen and search for Magnifier.' : 'On a real Pixel, get it for free from the Play Store first.';
+    const from = 116;
+    const to = 292;
+    return {
+      id: phone + '-magnify', phone, title: 'Read tiny words',
+      steps: [
+        step(d.home(phone, swap), d.appBox(phone, 'Weather'), 'The words on the soup box are too small! Tap Magnifier.', 'It is black with a yellow magnifying glass. ' + find, HOME),
+        ...(phone === 'apple' ? [
+          step(d.magnifier('apple', 0), box(from - 30, 582, to - from + 60, 68), 'Slide the yellow dot to the right.', 'Put your finger on the yellow dot. Keep it down and move it to the right.', 'The camera is pointed at a soup box with tiny words', {
+            move: 'zoom', slide: { from: d.ZOOM.from, to: d.ZOOM.to, size: 66 / 390, knob: d.KNOBS.yellow, draw: (t) => d.magnifier('apple', t) },
+          }),
+        ] : [
+          step(d.magnifier('android', 0), d.plusZoom, 'Tap the plus sign to make the words bigger.', 'It is a square on the right, near the bottom.', 'The camera is pointed at a soup box with tiny words', ZOOM),
+          step(d.magnifier('android', 0.5), d.plusZoom, 'Better! Tap the plus sign again.', 'It is the same button.', 'The words are bigger now', STAY),
+        ]),
+        step(d.magnifier(phone, 1), d.holdBox(phone), 'Now you can read it. Tap the big white circle to hold the picture still.', 'It is in the middle, near the bottom.', 'The words are big now', { move: 'stay', shutter: true }),
+      ],
+      after: d.magnifier(phone, 1, true), result: 'The picture stays still, so you can take your time. ' + find,
+    };
+  };
+
+  const headphones = (phone) => ({
+    id: phone + '-headphones', phone, title: 'Connect headphones',
+    steps: [
+      step(d.home(phone), d.appBox(phone, 'Settings'), 'Your headphones are on. Now tap Settings.', phone === 'apple' ? 'It is a gray square with a gear.' : 'It is a gray circle with a gear.', HOME),
+      ...(phone === 'apple' ? [
+        step(d.settings('apple-settings'), d.settingsBox('apple-settings', 'Bluetooth'), 'Tap Bluetooth.', 'It is near the top, under Wi-Fi. It is blue.', 'A list of settings', ZOOM),
+        step(d.appleBlue(false), d.appleBlueBox, `Tap ${d.HEADPHONES}.`, 'It is the first one under My Devices.', 'A list of things that can connect'),
+      ] : [
+        step(d.settings('android-settings'), d.settingsBox('android-settings', 'Connected devices'), 'Tap Connected devices.', 'It is the second one in the list.', 'A list of settings', ZOOM),
+        step(d.devices(false), d.pairBox, 'Tap Pair new device. Pair means connect.', 'It is the first one, with a plus sign.', 'A list of things that can connect'),
+        step(d.pairing(false), d.foundBox, `Tap ${d.HEADPHONES}.`, 'It is the first one under Available devices.', 'A list of things the phone found'),
+        step(d.pairing(true), d.yesPair, 'Your phone asks if you are sure. Tap Pair.', 'It is dark blue, on the right.', 'A question asking if you want to pair', STAY),
+      ]),
+    ],
+    after: phone === 'apple' ? d.appleBlue(true) : d.devices(true), result: 'Now the sound plays in your headphones. With new ones, you may need to hold down their button until a light blinks.',
+  });
+
+  const airplane = (phone) => {
+    const apple = phone === 'apple';
+    return {
+      id: phone + '-airplane', phone, title: 'Turn off airplane mode',
+      steps: [
+        step(d.flyPull(phone, 0), apple ? box(284, 6, 92, 350) : box(149, 6, 92, 350), apple ? 'Calls don\'t work! See the little plane at the top? Slide down from the top right corner.' : 'Calls don\'t work! See the little plane at the top? Slide down from the top.', apple ? 'Put your finger on the round arrow and pull it down.' : 'Pull the round arrow down. On a real phone, you may need to do it two times.', 'A phone home screen with a little plane at the top', {
+          slide: { from: apple ? d.at(330, 42) : d.at(195, 42), to: apple ? d.at(330, 330) : d.at(195, 330), size: 66 / 390, knob: d.KNOBS.down, way: 'down', draw: (t) => d.flyPull(phone, t) },
+        }),
+        step(d.fly(phone, true), d.flyBox(phone), apple ? 'Tap the orange plane to turn it off.' : 'Tap Airplane to turn it off.', apple ? 'It is near the top, on the left.' : 'It has a picture of a plane. It is on the left.', 'Quick buttons, and the plane is on', STAY),
+      ],
+      after: [{ img: d.fly(phone, false), wait: 1500 }, { img: d.home(phone) }], result: 'The plane is gone, so calls and texts work again.',
+    };
+  };
+
+  const timer = (phone) => ({
+    id: phone + '-timer', phone, title: 'Set a timer',
+    steps: [
+      step(d.home(phone), d.appBox(phone, 'Clock'), 'The cookies need 10 minutes. Tap Clock.', 'It is black with a white clock face.', HOME),
+      step(d.alarms(phone, false), d.timersTab(phone), 'Tap Timers.', phone === 'apple' ? 'It is in the bottom right corner.' : 'It is at the bottom, in the middle.', 'A list of alarms', ZOOM),
+      ...(phone === 'apple' ? [
+        step(d.timer('apple', 0), box(150, 130, 96, 212), 'Slide the minutes down until you see 10.', 'Put your finger on the round arrow. Keep it down and pull it down.', 'A wheel of hours, minutes and seconds', {
+          move: 'stay', slide: { ...d.MINUTES, size: 62 / 390, knob: d.KNOBS.down, way: 'down', draw: (t) => d.timer('apple', t) },
+        }),
+        step(d.timer('apple', 1), d.goBox, 'It says 10 min. Tap the green button to start.', 'It is in the top right corner. It has a white triangle.', 'The timer is ready for 10 minutes', STAY),
+      ] : [
+        step(d.timer('android'), d.tenBox, 'Tap 10 min. It starts right away.', 'It is in the row above the green Start button.', 'Buttons for 1, 5, 10 and 15 minutes', STAY),
+      ]),
+    ],
+    after: [{ img: d.running(phone, '10:00', 1), wait: 1000 }, { img: d.running(phone, '9:59', 0.995), wait: 1000 }, { img: d.running(phone, '9:58', 0.99) }], result: 'It is counting down. It will ring when the cookies are ready.',
+  });
+
+  const visit = (phone) => ({
+    id: phone + '-visit', phone, title: 'Save a date',
+    steps: [
+      step(d.home(phone), d.appBox(phone, 'Calendar'), 'You eat soup with Maya on Sunday. Tap Calendar.', 'It is white with a big number on it.', HOME),
+      step(d.month(phone), d.sundayBox(phone), `Tap Sunday. It is the ${d.SUNDAY}.`, 'Sundays are on the left side.', 'A calendar page with all the days', ZOOM),
+      ...(phone === 'apple' ? [
+        step(d.month('apple', { picked: true }), d.addDay('apple'), 'Tap the plus sign to add something.', 'It is in the top right corner.', 'Sunday is picked', STAY),
+      ] : [
+        step(d.oneDay(), d.addDay('android'), 'Tap the plus sign to add something.', 'It is in the bottom right corner.', 'One day, hour by hour'),
+        step(d.oneDay({ menu: true }), d.eventBox, 'Tap Event.', 'It is right above the X.', 'A small menu', STAY),
+      ]),
+      step(d.event(phone, ''), d.keyBox('s'), 'Spell "Soup". Tap S, O, U, P.', 'S is in the middle row. O, U and P are in the top row.', 'A page for the event, with a keyboard', {
+        move: 'up', type: { word: 'Soup', keys: [...'soup'].map(d.keyBox), draw: (n) => d.event(phone, 'Soup'.slice(0, n)) },
+      }),
+      step(d.event(phone, 'Soup'), d.saveDay(phone), phone === 'apple' ? 'Tap the check mark to save.' : 'Tap Save.', phone === 'apple' ? 'It is red, in the top right corner.' : 'It is in the top right corner.', 'The event is named Soup', STAY),
+    ],
+    after: phone === 'apple' ? d.month('apple', { picked: true, added: true }) : d.oneDay({ added: true }), result: 'It is on your calendar, so you will not forget.',
+  });
+
+  const scamcall = (phone) => ({
+    id: phone + '-scamcall', phone, title: 'Hang up on a scam call',
+    steps: [
+      step(d.phoneCall(phone, false, d.SCAMMER), d.callBox(phone, 'End'), 'He says, "This is your bank. Read me the code we sent you." That is a scam! Hang up.', 'Tap the red button with a phone on it. A real bank never asks for that code.', 'You are on a call with a number you don\'t know', {}),
+      openPhone(phone, 'Good! Now block him. Tap Phone.'),
+      step(d.calls(phone, { scam: true }), d.newestBox(phone), `Tap ${d.SCAMMER}. That was him.`, 'It is the first one in the list. Tap the number, not the small phone picture.', 'A list of your calls', ZOOM),
+      ...(phone === 'apple' ? [
+        step(d.badCaller, d.blockHim, 'Tap Block Caller.', 'It is red, near the bottom.', 'A page about that number'),
+        step(d.sureApple, d.sureBox('apple'), 'Your phone asks if you are sure. Tap Block Caller again.', 'It is red, above Cancel.', 'A question asking if you want to block this caller', STAY),
+      ] : [
+        step(d.calls('android', { scam: true, open: true }), d.spamButton, 'Tap Block/report spam.', 'It is red, under the number.', 'Two buttons under the number', STAY),
+        step(d.sureAndroid, d.sureBox('android'), 'Your phone asks if you are sure. Tap Block.', 'It is dark blue, on the right.', 'A question asking if you want to block this number', STAY),
+      ]),
+    ],
+    after: d.blockedNow(phone), result: 'He can\'t call you again from that number. If you worry about your bank, call the number on your card.',
+  });
+
+  const update = (phone) => ({
+    id: phone + '-update', phone, title: 'Update the phone',
+    steps: [
+      step(d.home(phone), d.appBox(phone, 'Settings'), 'Updates help keep you safe. Tap Settings.', phone === 'apple' ? 'It is a gray square with a gear.' : 'It is a gray circle with a gear.', HOME),
+      ...(phone === 'apple' ? [
+        step(d.settings('apple-settings'), d.settingsBox('apple-settings', 'General'), 'Tap General.', 'It is gray with a gear, in the middle of the list.', 'A list of settings', ZOOM),
+        step(d.settings('apple-general', { 'Software Update': '1 new' }), d.settingsBox('apple-general', 'Software Update'), 'Tap Software Update.', 'It is under About.', 'A list of settings'),
+        step(d.update('apple', 'ready'), d.updateBox('apple'), 'Tap Update Now.', 'It is a big blue button.', 'A page about the new update'),
+      ] : [
+        step(d.low(0), box(149, 380, 92, 300), 'Slide the list up to see more.', 'Put your finger on the round arrow. Keep it down and push it up.', 'A long list of settings', { move: 'zoom', slide: { ...d.scroll, size: 66 / 390, knob: d.KNOBS.up, way: 'up', draw: d.low } }),
+        step(d.low(1), d.settingsBox('android-settings', 'System', d.FAR), 'Tap System.', 'It has a gray gear. It is near the bottom.', 'The end of the list of settings', STAY),
+        step(d.settings('android-system'), d.settingsBox('android-system', 'Software updates'), 'Tap Software updates.', 'It is purple, near the bottom.', 'A list of settings'),
+        step(d.updates, d.systemBox, 'Tap System update.', 'It is the first one, with an orange mark.', 'A page that says updates are available'),
+        step(d.update('android', 'ready'), d.updateBox('android'), 'Tap Download and install.', 'It is dark blue, near the bottom.', 'A page about the new update'),
+      ]),
+    ],
+    after: [{ img: d.update(phone, 'loading'), wait: 1800 }, { img: d.update(phone, 'restart'), wait: 1800 }, { img: d.update(phone, 'done') }], result: 'A real update can take a while. Plug the phone in first. It may ask for your passcode and turn off for a few minutes.',
+  });
+
   // The order on the page, in four groups.
   PT.groups = [
     { id: 'people', name: 'Friends and family', kinds: ['text', 'call', 'answer', 'share', 'contact', 'voicemail'] },
-    { id: 'jobs', name: 'Everyday phone jobs', kinds: ['light', 'photo', 'alarm', 'maps', 'notes', 'wifi'] },
-    { id: 'easy', name: 'Easier to see and hear', kinds: ['size', 'bright', 'loud'] },
-    { id: 'safe', name: 'Stay safe', kinds: ['scam', 'email', 'popup'] },
+    { id: 'jobs', name: 'Everyday phone jobs', kinds: ['light', 'photo', 'alarm', 'timer', 'maps', 'notes', 'visit', 'wifi', 'airplane'] },
+    { id: 'easy', name: 'Easier to see and hear', kinds: ['size', 'bright', 'loud', 'talk', 'magnify', 'headphones'] },
+    { id: 'safe', name: 'Stay safe', kinds: ['scam', 'scamcall', 'email', 'popup', 'update'] },
   ];
   const ORDER = PT.groups.flatMap((g) => g.kinds);
 
@@ -353,7 +491,7 @@
       ],
       after: d.chatList('android', ['maya', 'tom']), result: 'That number is blocked.',
     },
-    ...['apple', 'android'].flatMap((phone) => [light, alarm, loud, wifi, share, popup, contact, voicemail, maps, notes, bright, email].map((make) => make(phone))),
+    ...['apple', 'android'].flatMap((phone) => [light, alarm, loud, wifi, share, popup, contact, voicemail, maps, notes, bright, email, talk, magnify, headphones, airplane, timer, visit, scamcall, update].map((make) => make(phone))),
   ].map((lesson) => ({ ...lesson, kind: lesson.id.split('-')[1], ready: true }))
     .sort((a, b) => (a.phone === b.phone ? ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind) : a.phone === 'apple' ? -1 : 1));
 

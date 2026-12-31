@@ -79,9 +79,9 @@ const shots = process.env.SHOTS;
     await page.getByRole('link', { name: 'Switch to Android' }).click();
     await page.getByRole('heading', { name: 'Practice on an Android' }).waitFor();
     check(`${size}: can pick and switch phones`, true);
-    for (let n = 0; n < 36; n += 1) {
-      await page.goto(url + (n < 18 ? '#/apple' : '#/android'));
-      await page.locator('.pick a').nth(n % 18).click();
+    for (let n = 0; n < 52; n += 1) {
+      await page.goto(url + (n < 26 ? '#/apple' : '#/android'));
+      await page.locator('.pick a').nth(n % 26).click();
       const steps = await page.evaluate((i) => PT.readyLessons[i].steps.map((s) => ({ ...s.box, slide: Boolean(s.slide), keys: s.type && s.type.keys })), n);
       for (let i = 0; i < steps.length; i += 1) {
         await page.getByText(`Step ${i + 1} of ${steps.length}`).waitFor();
@@ -92,7 +92,7 @@ const shots = process.env.SHOTS;
         }
         await shot(`lesson${n + 1}-step${i + 1}`);
         const dark = await page.evaluate(() => document.documentElement.classList.contains('night'));
-        const wantDark = n % 18 === 6 && i === 2;
+        const wantDark = n % 26 === 6 && i === 2;
         if (dark || wantDark) check(`${size}: lesson ${n + 1} goes dark only for the flashlight`, dark && wantDark);
         if (steps[i].slide) await slide(1);
         else for (const k of steps[i].keys || [steps[i]]) await tapAt(k.x + k.w / 2, k.y + k.h / 2);
@@ -118,7 +118,7 @@ const shots = process.env.SHOTS;
     await shot('end');
     await page.getByRole('link', { name: 'Pick another lesson' }).click();
     await page.getByText('You finished them all. Great work!').waitFor();
-    check(`${size}: finished lessons get a badge`, (await page.locator('.tick').count()) === 18);
+    check(`${size}: finished lessons get a badge`, (await page.locator('.tick').count()) === 26);
     await shot('lessons');
 
     // The certificate.

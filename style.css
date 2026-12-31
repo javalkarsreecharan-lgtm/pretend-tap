@@ -354,9 +354,6 @@ body { background: linear-gradient(#a9d6fb, #e6f3fe 520px); }
 .game-pick .window img { width: 210px; max-width: 80%; }
 @media (min-width: 1000px) {
   .picks { grid-template-columns: repeat(3, 1fr); }
-  .picks.four { grid-template-columns: repeat(4, 1fr); }
-  .four .window .case { width: 190px; }
-  .four .about strong { font-size: 1.35rem; }
 }
 /* On a phone each lesson is one short row, so the list stays short. */
 @media (max-width: 599px) {

@@ -13,11 +13,11 @@ Open <https://javalkarsreecharan-lgtm.github.io/pretend-tap/>. There is nothing 
 ## What it does
 
 1. **Practice.** Hints get stronger: first which way to look, then the helper's hint, then the spot itself.
-2. **Eighteen ready-made lessons each for Apple and Android,** in four groups. You really type, slide and tap.
+2. **Twenty-six ready-made lessons each for Apple and Android,** in four groups. You really type, slide and tap.
    - Friends and family: send a text, make a video call, answer a call, send a photo, save a phone number, hear a voicemail
-   - Everyday phone jobs: turn on the flashlight, take a photo, set an alarm, get directions, write a shopping list, get on the Wi-Fi
-   - Easier to see and hear: make words bigger, make the screen brighter, make it ring louder
-   - Stay safe: block a scam text, delete a scam email, close a fake warning
+   - Everyday phone jobs: turn on the flashlight, take a photo, set an alarm, set a timer, get directions, write a shopping list, save a date, get on the Wi-Fi, turn off airplane mode
+   - Easier to see and hear: make words bigger, make the screen brighter, make it ring louder, talk instead of typing, read tiny words, connect headphones
+   - Stay safe: block a scam text, hang up on a scam call, delete a scam email, close a fake warning, update the phone
 3. **Scam or safe?** A short game about spotting fake texts.
 4. **A certificate** after any six lessons, to save or print.
 5. **Make a lesson.** Add your own screenshots, mark the tap spots, cover private info, and share it as a file.
@@ -41,6 +41,7 @@ No account and no tracking. Screenshots are never uploaded. A rule in `index.htm
 | `js/draw.js` | Draws the pretend Apple and Android screens |
 | `js/draw-more.js` | Draws the screens of the newer lessons |
 | `js/draw-daily.js` | Draws the phone list, voicemail, maps, notes, brightness and email screens |
+| `js/draw-extra.js` | Draws the talking, magnifier, headphones, airplane mode, timer, calendar, scam call and update screens |
 | `js/wow.js` | The turning phones on the first page and the dark flashlight page |
 | `js/lessons.js` | The steps, words and hints of the ready-made lessons |
 | `js/player.js` | Practice mode and hints |
@@ -61,7 +62,7 @@ No account and no tracking. Screenshots are never uploaded. A rule in `index.htm
 
 ## Where the steps come from
 
-Looked up on December 28, 2026. They were read, not tried on real phones yet.
+Looked up on December 28 and 31, 2026. They were read, not tried on real phones yet.
 
 - iPhone text size: [Mac Observer on iOS 27](https://www.macobserver.com/tips/round-ups/ios-27-text-size-bold-text-liquid-glass-appearance-settings/) and [Apple, for older versions](https://support.apple.com/102453)
 - iPhone blocking: [Apple](https://support.apple.com/en-gb/HT202747) and [AT&T](https://www.att.com/device-support/article/142077/apple/iphone-17-pro)
@@ -77,6 +78,11 @@ Looked up on December 28, 2026. They were read, not tried on real phones yet.
 - Android alarm: [Google Clock Help](https://support.google.com/clock/answer/2840926?hl=en)
 - Flashlight, alarm, ring sound, Wi-Fi, photo and browser screens: Google Images results from Apple Support, 9to5Google, Android Police, Android Authority and others, looked at on December 28, 2026
 - Contacts, voicemail, maps, notes and email screens: Google Images results for iOS 26 and Google's Phone, Maps, Keep and Gmail apps, looked at on December 28, 2026
+- Android timer: [9to5Google](https://9to5google.com/2026/09/03/google-clock-timers-redesign/). The 10 min button starts right away.
+- Android magnifier: [Pixel Phone Help](https://support.google.com/pixelphone/answer/14140405?hl=en). It is a free app from the Play Store.
+- Android call blocking: [Google Phone Help](https://support.google.com/phoneapp/answer/6325463?hl=en-GB)
+- Callers who ask for a code: [FTC on verification codes](https://consumer.ftc.gov/consumer-alerts/2024/03/whats-verification-code-why-would-someone-ask-me-it). It says to hang up and block the number.
+- Talking to type, magnifier, headphones, timer, calendar, call blocking and update screens: Google Images results from Apple Support, Google Help, 9to5Google, Android Authority and others, looked at on December 31, 2026
 - Scam signs: [FTC on scam texts](https://consumer.ftc.gov/articles/how-recognize-and-report-spam-text-messages) and [FTC on surprise texts](https://consumer.ftc.gov/consumer-alerts/2025/04/unexpected-text-scam)
 
 The screens are redrawn by us and made simpler. They have not been compared with phones in our hands yet.

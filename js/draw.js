@@ -36,10 +36,11 @@
   // ---- The frame of every screen: status bar on top, home bar below ----
   const signal = (x, y, c) => [5, 8, 11, 14].map((h, i) => rect(x + i * 5, y - h, 3.4, h, c, 1)).join('');
   const wifi = (x, y, c) => line(`M${x - 9} ${y - 8}q9-8 18 0M${x - 5.5} ${y - 4.2}q5.500-4.600 11 0`, c, 2.4) + circle(x, y - 0.6, 1.9, c);
+  // fly: the phone is in airplane mode, so a plane sits where the bars were.
   const TRIM = {
-    apple: (c) => text(66, 40, TIME, 18, c, 'middle', 700) + rect(134, 12, 122, 35, '#000', 17.5) + circle(236, 29.5, 6, '#11182a') + circle(236, 29.5, 2.5, '#26365c') +
-      signal(293, 39, c) + wifi(326, 38.5, c) + `<rect x="342" y="25.500" width="26" height="13" rx="4" fill="none" stroke="${c}" stroke-opacity=".5" stroke-width="1.300"/>` + rect(344, 27.5, 18, 9, c, 2.4) + rect(369.5, 29.5, 1.8, 5, c, 1) + rect(128, 787, 134, 5, c, 3),
-    android: (c) => text(24, 37, TIME, 16, c, 'start', 700) + circle(195, 30, 10, '#000') + circle(195, 30, 3.5, '#182238') + wifi(312, 37, c) + shape('M326 37h13V24z', c) + rect(346, 24, 22, 13, c, 4) + rect(145, 788, 100, 4, c, 2),
+    apple: (c, fly) => text(66, 40, TIME, 18, c, 'middle', 700) + rect(134, 12, 122, 35, '#000', 17.5) + circle(236, 29.5, 6, '#11182a') + circle(236, 29.5, 2.5, '#26365c') +
+      (fly ? mark('plane', 316, 32, c, 0.75) : signal(293, 39, c) + wifi(326, 38.5, c)) + `<rect x="342" y="25.500" width="26" height="13" rx="4" fill="none" stroke="${c}" stroke-opacity=".5" stroke-width="1.300"/>` + rect(344, 27.5, 18, 9, c, 2.4) + rect(369.5, 29.5, 1.8, 5, c, 1) + rect(128, 787, 134, 5, c, 3),
+    android: (c, fly) => text(24, 37, TIME, 16, c, 'start', 700) + circle(195, 30, 10, '#000') + circle(195, 30, 3.5, '#182238') + (fly ? mark('plane', 326, 31, c, 0.7) : wifi(312, 37, c) + shape('M326 37h13V24z', c)) + rect(346, 24, 22, 13, c, 4) + rect(145, 788, 100, 4, c, 2),
   };
   const DEFS = '<filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0a1226" flood-opacity=".28"/></filter>' +
     '<filter id="blur"><feGaussianBlur stdDeviation="5"/></filter><filter id="haze"><feGaussianBlur stdDeviation="22"/></filter>' +
@@ -47,9 +48,9 @@
     fade('leafA', '#0f5a52', '#083336') + fade('leafB', '#f2b84b', '#d9653b', 'x2="1" y2="1"') + fade('leafC', '#8fd1b5', '#2d8a7a', 'x2="1" y2="1"') +
     fade('mine', '#3a94ff', '#1565dd') + fade('skin', '#d89a70', '#b97850') + fade('hair', '#4a2f22', '#1d110c') + fade('shirt', '#c04b9a', '#83276b') +
     fade('nskin', '#f3c7a6', '#dd9f7b') + fade('fur', '#dc9850', '#a9672c') + fade('grass', '#93cf6c', '#4b9145') + fade('day', '#7cc4f0', '#dff2fb');
-  const screen = (phone, bg, body, trim = INK) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+  const screen = (phone, bg, body, trim = INK, fly = false) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="${phone === 'apple' ? '-apple-system, Helvetica Neue' : 'Google Sans, Roboto'}, Helvetica, Arial, sans-serif">` +
-    `<defs>${DEFS}</defs>` + rect(0, 0, W, H, bg) + body + TRIM[phone](trim) + '</svg>');
+    `<defs>${DEFS}</defs>` + rect(0, 0, W, H, bg) + body + TRIM[phone](trim, fly) + '</svg>');
 
   // ---- Wallpapers ----
   const WALL = {
@@ -74,6 +75,7 @@
     Weather: ['#4aa3f0', '#1a5fc0', circle(8, -7, 11, '#ffd34d') + rect(-21, 0, 38, 16, '#fff', 8) + circle(-6, 0, 10.5, '#fff')],
     Maps: ['#eaf6dc', '#bfe3a8', shape('M-31 14L31-16v14L-31 30z', '#fff') + line('M-24-31L10 31', '#8bbcf2', 7) + shape('M0-19c9 0 15 6 15 14C15 5 0 18 0 18S-15 5-15-5c0-8 6-14 15-14z', '#e2483d') + circle(0, -5, 5.5, '#fff')],
     Notes: ['#ffffff', '#f3f1ea', rect(-31, -31, 62, 17, '#ffcf3f') + [-4, 6, 16].map((y) => rect(-20, y, 40, 2, '#c9ccd4', 1)).join('')],
+    Magnifier: ['#3a3d47', '#0c0e13', line('M7 7l11 11', '#ffd34d', 6) + '<circle cx="-4" cy="-4" r="13" fill="none" stroke="#ffd34d" stroke-width="4.500"/>'],
     Settings: ['#c3c8d2', '#7d8492', cog(0, 0, 22, '#3a3f4a', '#c3c8d2')],
   };
   function icon(phone, name, cx, cy, labelled) {
@@ -100,12 +102,13 @@
   const widgets = rect(26, 68, 160, 156, 'url(#day)', 26, SOFT) + circle(142, 108, 21, '#ffd34d') + text(44, 104, 'Today', 16, '#123a63', 'start', 700) + text(42, 152, '64°', 44, '#123a63') + text(44, 184, 'Sunny', 15, '#123a63', 'start', 600) + text(44, 205, 'A nice day to call Maya', 10.5, '#123a63') +
     rect(204, 68, 160, 156, '#fff', 26, SOFT) + text(222, 102, DAY.toUpperCase(), 13, RED, 'start', 700) + text(220, 142, NUMBER, 40, INK) + rect(222, 164, 4, 36, '#33705f', 2) + text(234, 179, 'Dr. Lee', 14.5, INK, 'start', 700) + text(234, 197, 'Tuesday, 9:00', 13, GRAY) +
     text(106, 244, 'Weather', 13.5, '#fff', 'middle', 600) + text(284, 244, 'Calendar', 13.5, '#fff', 'middle', 600);
-  const homeBody = (phone) => WALL[phone] + (phone === 'apple'
+  // swap puts another app in a place, such as { Weather: 'Magnifier' }.
+  const homeBody = (phone, swap = {}) => WALL[phone] + (phone === 'apple'
     ? widgets + rect(148, 634, 94, 30, 'rgba(255,255,255,.28)', 15) + line('M168 653l4 4M170 647a5 5 0 1 1-10 0 5 5 0 0 1 10 0', '#fff', 2) + text(204, 654, 'Search', 14, '#fff', 'middle', 600) +
       rect(12, 678, 366, 98, 'rgba(255,255,255,.3)', 38, 'stroke="#fff" stroke-opacity=".35"')
     : text(28, 96, SHORT_DAY, 25, '#fff') + circle(37, 125, 8, '#ffd34d') + text(54, 131, '64°F', 17, '#fff') + rect(20, 712, 350, 58, '#eef3ea', 29, SOFT) + line('M52 745l7 7M54 737a9 9 0 1 1-18 0 9 9 0 0 1 18 0', GRAY, 3) + text(76, 747, 'Search', 18, GRAY) + move(336, 741, 0.8, MARK('mic', GRAY))) +
-    [...GRID[phone], ...BOTTOM[phone]].map((n) => { const p = spotOf(phone, n); return icon(phone, n, p.cx, p.cy, GRID[phone].includes(n)); }).join('');
-  const home = (phone) => screen(phone, '#1c1737', homeBody(phone), '#fff');
+    [...GRID[phone], ...BOTTOM[phone]].map((n) => { const p = spotOf(phone, n); return icon(phone, swap[n] || n, p.cx, p.cy, GRID[phone].includes(n)); }).join('');
+  const home = (phone, swap) => screen(phone, '#1c1737', homeBody(phone, swap), '#fff');
   const appBox = (phone, name) => {
     const { cx, cy } = spotOf(phone, name);
     return box(cx - 38, cy - 38, 76, GRID[phone].includes(name) ? 94 : 76);
@@ -135,6 +138,8 @@
       smile: `<circle r="10" fill="none" stroke="${c}" stroke-width="2.200"/>` + circle(-3.5, -3, 1.5, c) + circle(3.5, -3, 1.5, c) + line('M-5 3q5 5 10 0', c, 2),
       picture: `<rect x="-10" y="-9" width="20" height="18" rx="4" fill="none" stroke="${c}" stroke-width="2.200"/>` + shape('M-7 6l5-7 4 4 3-3 3 6z', c),
       up: line('M0 8V-8m-7 7l7-7 7 7', c, 3.2),
+      down: line('M0-9V6m-6-6l6 6 6-6M-9 11H9', c, 2.6),
+      pin: shape('M0-12c6 0 10 4 10 9C10 4 0 13 0 13S-10 4-10-3c0-5 4-9 10-9z', c) + circle(0, -3, 3.4, '#fff'),
       send: shape('M-10-11L14 0-10 11l3-11z', c),
       flip: line('M-10-3a11 11 0 0 1 19-4m1-6v7h-7M10 3a11 11 0 0 1-19 4m-1 6V6h7', c, 2.6),
       filter: line('M-9-6H9M-6 0H6M-3 6H3', c, 2.6),
@@ -292,7 +297,9 @@
   const PAGES = {
     'apple-settings': { title: 'Settings', top: 226, high: 54, rows: [['Airplane Mode', '#f08a24', 'plane', '', 'off'], ['Wi-Fi', '#2a7de1', 'wifi', 'Home'], ['Bluetooth', '#2a7de1', 'bluetooth', 'On'], null, ['General', '#8a909c', 'cog'], ['Accessibility', '#2a7de1', 'person'], ['Appearance', '#4657d6', 'sun'], ['Notifications', '#e0453a', 'bell'], ['Sounds & Haptics', '#e2466f', 'speaker']] },
     'apple-appearance': { title: 'Appearance', back: true, top: 440, high: 58, rows: [['Automatic', '', '', '', 'off'], null, ['Text Size'], ['Bold Text', '', '', '', 'off']] },
-    'android-settings': { title: 'Settings', top: 190, high: 74, rows: [['Network & internet', '#c9defa', 'wifi', 'Mobile, Wi-Fi, hotspot'], ['Apps', '#d9e7c4', 'grid', 'Recent apps, default apps'], ['Notifications', '#fbd5cb', 'bell', 'Notification history, chats'], ['Sound & vibration', '#cdebd3', 'speaker', 'Volume, ringtone, vibration'], null, ['Accessibility', '#e0d3f7', 'person', 'Display, interaction, audio'], ['Security & privacy', '#cbe8ea', 'shield', 'App security, device lock']] },
+    'apple-general': { title: 'General', back: true, top: 300, high: 54, rows: [['About'], ['Software Update'], ['iPhone Storage'], null, ['AirDrop'], ['AirPlay & Continuity'], null, ['Keyboard'], ['Date & Time']] },
+    'android-settings': { title: 'Settings', top: 190, high: 68, rows: [['Network & internet', '#c9defa', 'wifi', 'Mobile, Wi-Fi, hotspot'], ['Connected devices', '#cbe8ea', 'bluetooth', 'Bluetooth, pairing'], ['Apps', '#d9e7c4', 'grid', 'Recent apps, default apps'], ['Notifications', '#fbd5cb', 'bell', 'Notification history, chats'], ['Sound & vibration', '#cdebd3', 'speaker', 'Volume, ringtone, vibration'], null, ['Accessibility', '#e0d3f7', 'person', 'Display, interaction, audio'], ['Security & privacy', '#cbe8ea', 'shield', 'App security, device lock'], null, ['Location', '#fbd5cb', 'pin', 'On'], ['System', '#dde1ea', 'cog', 'Languages, time, updates'], ['About phone', '#d9e7c4', 'phone', 'Your Pixel']] },
+    'android-system': { title: 'System', back: true, top: 190, high: 74, rows: [['Languages', '#c9defa', 'letters', 'English'], ['Keyboard', '#d9e7c4', 'keypad', 'On-screen keyboard'], ['Date & time', '#fbd5cb', 'sun', 'Eastern time'], null, ['Software updates', '#e0d3f7', 'down', 'Update ready'], ['Backup', '#cbe8ea', 'up', 'On']] },
     'android-net': { title: 'Network & internet', back: true, top: 190, high: 74, rows: [['Internet', '#c9defa', 'wifi', 'Networks available'], ['Calls & SMS', '#d9e7c4', 'phone', 'Sunny Mobile'], ['SIMs', '#cbe8ea', 'cell', 'Sunny Mobile'], null, ['Airplane mode', '#fbd5cb', 'plane', '', 'off'], ['Hotspot & tethering', '#e0d3f7', 'share', 'Off']] },
     'android-access': { title: 'Accessibility', back: true, top: 190, high: 74, rows: [['TalkBack', '#e0d3f7', 'talk', 'Off / Speak items on screen'], null, ['Display size and text', '#dde1ea', 'letters'], ['Color and motion', '#dde1ea', 'wand'], ['Magnification', '#fbd0dc', 'glass', 'Off / Zoom in on the screen']] },
   };
@@ -305,19 +312,21 @@
     }
     return groups;
   }
-  const settingsBox = (id, name) => { const spot = layout(id).flat().find((s) => s.row[0] === name); return box(16, spot.y, 358, PAGES[id].high); };
+  const settingsBox = (id, name, lower = 0) => { const spot = layout(id).flat().find((s) => s.row[0] === name); return box(16, spot.y - lower, 358, PAGES[id].high); };
   // change can give a row other small words, such as { 'Wi-Fi': 'Off' }.
-  function settings(id, change = {}) {
+  // lower moves a long list up, the way a finger does.
+  function settings(id, change = {}, lower = 0) {
     const phone = id.split('-')[0];
     const page = PAGES[id];
     const apple = phone === 'apple';
     const mid = page.high / 2;
     const lookCard = (x, bg, ink, name, on) => rect(x, 150, 84, 158, bg, 16, SOFT) + text(x + 42, 186, TIME, 19, ink, 'middle', 600) + text(x + 42, 336, name, 15, INK, 'middle') + (on ? circle(x + 42, 360, 11, '#2a7de1') + line(`M${x + 37} 360l4 4 7-8`, '#fff', 2.4) : `<circle cx="${x + 42}" cy="360" r="10" fill="none" stroke="#a2a8b4" stroke-width="2"/>`);
-    return screen(phone, apple ? '#f1f2f7' : '#f3f5fc', (page.back
+    return screen(phone, apple ? '#f1f2f7' : '#f3f5fc', `<g transform="translate(0 ${-lower})">` + (page.back
       ? (apple ? glass(38, 88) + mark('back', 37, 88, INK) + text(195, 95, page.title, 19, INK, 'middle', 700) : circle(38, 88, 21, '#e2e8f5') + mark('arrow', 38, 88, INK, 0.85) + text(24, 164, page.title, 31))
       : apple ? text(20, 120, page.title, 34, INK, 'start', 700) + rect(16, 136, 358, 74, '#fff', 26) + photoOf('nana', 54, 173, 25) + text(92, 169, 'Nana', 19, INK, 'start', 700) + text(92, 191, 'Your name and photo', 14, GRAY) + mark('chevron', 352, 173, '#a2a8b4')
         : text(24, 100, page.title, 31) + photoOf('nana', 350, 90, 19) + rect(16, 122, 358, 52, '#e2e8f5', 26) + mark('search', 44, 148, GRAY) + text(68, 154, 'Search Settings', 17, GRAY)) +
       (id === 'apple-appearance' ? rect(16, 124, 358, 262, '#fff', 26) + lookCard(82, 'url(#day)', '#123a63', 'Light', true) + lookCard(224, 'url(#hill3)', '#fff', 'Dark', false) : '') +
+      (id === 'apple-general' ? rect(16, 128, 358, 152, '#fff', 26) + rect(173, 144, 44, 44, '#8a909c', 12) + mark('cog', 195, 166, '#fff', 1.3) + text(195, 218, 'General', 21, INK, 'middle', 700) + text(195, 243, 'The main choices for your', 15.5, GRAY, 'middle') + text(195, 263, 'phone, such as updates.', 15.5, GRAY, 'middle') : '') +
       layout(id).map((group) => (apple ? rect(16, group[0].y, 358, group.length * page.high, '#fff', 26) : '') + group.map(({ row: [name, color, symbol, usual, right], y }, i) => {
         const more = change[name] || usual;
         const words = color ? 78 : 36;
@@ -325,7 +334,7 @@
           (color ? (apple ? rect(32, y + mid - 15, 30, 30, color, 8) + mark(symbol, 47, y + mid, '#fff', 0.78) : circle(48, y + mid, 20, color) + mark(symbol, 48, y + mid, '#2a3550', 0.85)) : '') +
           (more && !apple ? text(84, y + mid - 3, name, 18.5) + text(84, y + mid + 18, more, 14, GRAY) : text(apple ? words : 84, y + mid + 6, name, 18.5)) +
           (right ? toggle(306, y + mid, false, phone) : apple ? (more ? text(338, y + mid + 6, more, 16.5, GRAY, 'end') : '') + mark('chevron', 354, y + mid, '#a2a8b4') : '');
-      }).join('')).join(''));
+      }).join('')).join('') + '</g>' + (lower ? rect(0, 0, W, 52, apple ? '#f1f2f7' : '#f3f5fc') : ''));
   }
 
   // level goes from 0 (small words) to 1 (big words). The dot is added by the player.
@@ -350,7 +359,7 @@
   const BAR = '<rect x="28" y="9" width="10" height="48" rx="5" fill="#fff"/><rect x="30" y="11" width="6" height="44" rx="3" fill="#0c57a8"/>';
   const knob = (body) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 66 66"><defs>${DEFS}</defs>${body}</svg>`);
   const KNOBS = {
-    dot: knob(DOT), bar: knob(BAR),
+    dot: knob(DOT), bar: knob(BAR), yellow: knob(circle(33, 33, 15, '#ffd34d', 'stroke="#0c0e13" stroke-width="3"')),
     up: knob(circle(33, 33, 27, '#fff', 'fill-opacity=".94" stroke="#0f4c9c" stroke-width="5"') + line('M33 47V21m-11 11l11-11 11 11', '#0f4c9c', 6)),
     down: knob(circle(33, 33, 27, '#fff', 'fill-opacity=".94" stroke="#0f4c9c" stroke-width="5"') + line('M33 19v26m-11-11l11 11 11-11', '#0f4c9c', 6)),
     apple: knob(circle(33, 33, 33, '#fff') + mark('phone', 33, 33, '#27a746', 1.4)),
@@ -369,7 +378,7 @@
     apple: [['speaker', 'Speaker', 78, 556], ['video', 'FaceTime', 195, 556], ['muted', 'Mute', 312, 556], ['more', 'More', 78, 676], ['hangup', 'End', 195, 676], ['keypad', 'Keypad', 312, 676]],
     android: [['keypad', 'Keypad', 62, 574], ['muted', 'Mute', 151, 574], ['speaker', 'Speaker', 239, 574], ['dots', 'More', 328, 574], ['hangup', 'End', 195, 706]],
   };
-  const phoneCall = (phone, loud) => screen(phone, '#22304a', dusk(phone) + text(195, 110, '00:12', 18, '#dfe6f2', 'middle', 600) + text(195, 156, 'Maya', 40, '#fff', 'middle', phone === 'apple' ? 700 : 400) + photoOf('maya', 195, 320, 92) +
+  const phoneCall = (phone, loud, stranger) => screen(phone, '#22304a', dusk(phone) + text(195, 110, '00:12', 18, '#dfe6f2', 'middle', 600) + text(195, 156, stranger || 'Maya', 40, '#fff', 'middle', phone === 'apple' ? 700 : 400) + (stranger ? nobody(195, 320, 92) : photoOf('maya', 195, 320, 92)) +
     (phone === 'android' ? rect(0, 512, W, 300, '#16393f', 34) : '') + CALL[phone].map(([m, name, x, y]) => {
       const on = name === 'Speaker' && loud;
       const end = name === 'End';

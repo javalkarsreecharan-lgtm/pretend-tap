@@ -39,7 +39,9 @@
     words(name || 'Your name', 345, 120, '#10233f', 700);
     const lessons = finished(phone);
     words(`finished ${lessons.length} ${phone === 'apple' ? 'iPhone' : 'Android'} practice lessons:`, 435, 44);
-    for (let i = 0; i < lessons.length; i += 4) words(lessons.slice(i, i + 4).map((l) => l.title.toLowerCase()).join(', ') + (i + 4 < lessons.length ? ',' : ''), 500 + i * 11.5, 32, '#41546f');
+    // A long list gets more on each line and smaller letters, so it stays above the swimmer.
+    const [each, size, gap] = lessons.length > 20 ? [5, 23, 36] : [4, 32, 46];
+    for (let i = 0; i < lessons.length; i += each) words(lessons.slice(i, i + each).map((l) => l.title.toLowerCase()).join(', ') + (i + each < lessons.length ? ',' : ''), 496 + (i / each) * gap, size, '#41546f');
     pen.textAlign = 'left';
     pen.fillStyle = '#10233f';
     pen.font = '700 40px Andika, Verdana, sans-serif';

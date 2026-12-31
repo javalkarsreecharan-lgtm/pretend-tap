@@ -4,7 +4,7 @@
   const main = document.getElementById('main');
 
   // A ready-made lesson: one big card, all of it can be tapped.
-  const COVER = { call: -1, answer: 0, photo: 1, scam: 1, light: 2, popup: 0, contact: -1, maps: -1, notes: -1, email: 2 }; // Which step makes the best picture. The others use the last screen.
+  const COVER = { call: -1, answer: 0, photo: 1, scam: 1, light: 2, popup: 0, contact: -1, maps: -1, notes: -1, email: 2, talk: -1, visit: -1, airplane: 1, scamcall: 0, update: -1 }; // Which step makes the best picture. The others use the last screen.
   function readyCard(lesson, i) {
     const done = PT.doneList().includes(lesson.id);
     const last = [].concat(lesson.after).at(-1);
@@ -84,7 +84,7 @@
         heading.focus({ preventScroll: true });
       } }, group.name))),
       PT.groups.map((group) => el('section', { className: 'group' }, el('h2', { id: 'group-' + group.id, tabIndex: -1 }, group.name),
-        el('ul', { className: 'picks' + (group.id === 'safe' ? ' four' : '') },
+        el('ul', { className: 'picks' },
           lessons.filter((l) => group.kinds.includes(l.kind)).map((l) => readyCard(l, lessons.indexOf(l))),
           group.id === 'safe' && gameCard()))),
       el('p', { className: 'small' }, phone.note),

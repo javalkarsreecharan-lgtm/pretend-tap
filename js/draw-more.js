@@ -30,10 +30,10 @@
   const col = (i) => 66 + i * 86;
   const row = (i) => 140 + i * 86;
   const DIM = 'rgba(255,255,255,.2)';
-  const control = (on, light = 0.6) => rect(0, 0, W, H, '#1f2546') + `<g filter="url(#haze)">${circle(60, 200, 150, '#33508c') + circle(350, 640, 170, '#7a4a5c') + circle(80, 720, 120, '#3a2f5c')}</g>` +
+  const control = (on, light = 0.6, fly = false) => rect(0, 0, W, H, '#1f2546') + `<g filter="url(#haze)">${circle(60, 200, 150, '#33508c') + circle(350, 640, 170, '#7a4a5c') + circle(80, 720, 120, '#3a2f5c')}</g>` +
     mark('plus', 40, 78, '#fff', 0.9) + `<circle cx="350" cy="78" r="8" fill="none" stroke="#fff" stroke-width="2.400"/>` + rect(348.5, 67, 3, 11, '#fff', 1.5) +
     rect(28, 102, 162, 162, DIM, 40) + rect(200, 102, 162, 162, DIM, 40) +
-    [['plane', 0, 0, '#ffffff33'], ['share', 1, 0, '#2a7de1'], ['wifi', 0, 1, '#2a7de1'], ['bluetooth', 1, 1, '#2a7de1']].map(([m, x, y, c]) => circle(70 + x * 78, 144 + y * 78, 30, c) + mark(m, 70 + x * 78, 144 + y * 78, '#fff')).join('') +
+    [['plane', 0, 0, fly ? '#f08a24' : '#ffffff33'], ['share', 1, 0, fly ? '#ffffff33' : '#2a7de1'], ['wifi', 0, 1, '#2a7de1'], ['bluetooth', 1, 1, '#2a7de1']].map(([m, x, y, c]) => circle(70 + x * 78, 144 + y * 78, 30, c) + mark(m, 70 + x * 78, 144 + y * 78, '#fff')).join('') +
     text(281, 166, 'Not Playing', 16, '#fff', 'middle', 600) + more('play', 283, 216, '#fff') + move(238, 216, -0.55, shape('M-7-10L10 0-7 10zM10-10L27 0 10 10z', '#c9cfdf')) + move(324, 216, 0.55, shape('M-7-10L10 0-7 10zM10-10L27 0 10 10z', '#c9cfdf')) +
     circle(col(0), row(2), 36, DIM) + more('lock', col(0), row(2), '#fff') + circle(col(1), row(2), 36, DIM) + mark('bell', col(1), row(2), '#fff') +
     rect(30, row(3) - 36, 158, 72, DIM, 36) + more('moon', 66, row(3), '#fff') + text(94, row(3) + 6, 'Focus', 17, '#fff', 'start', 600) +

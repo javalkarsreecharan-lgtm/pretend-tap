@@ -6,6 +6,7 @@
   const DEEP = '#0c57a8';
   const PALE = '#f3f5fc';
   const NUMBER = '555-0142'; // 555-01xx numbers are kept free for stories.
+  const SCAMMER = '555-0119';
 
   // ---- More symbols ----
   const tape = (x, y, c, s = 1) => move(x, y, s, `<circle cx="-7" r="5.500" fill="none" stroke="${c}" stroke-width="2.600"/><circle cx="7" r="5.500" fill="none" stroke="${c}" stroke-width="2.600"/>` + line('M-7 5.500H7', c, 2.6));
@@ -17,8 +18,8 @@
 
   // ---- Phone app: the list of calls ----
   const CALL_TOP = { apple: 306, android: 268 };
-  const callRow = (saved) => [
-    saved ? ['Rosa', 'mobile', 'R', '#4c5fb0'] : [NUMBER, 'mobile', '?'],
+  const callRow = (saved, number) => [
+    saved ? ['Rosa', 'mobile', 'R', '#4c5fb0'] : [number, 'mobile', '?'],
     ['Maya', 'mobile', 'M'], ['Dr. Lee office', 'work', 'L', '#33705f'], ['Tom next door', 'home', 'T', '#a8622a'], ['Sam', 'mobile', 'S', '#c04b5a'],
   ];
   const someone = (name, letter, color, x, y, r) => (name === 'Maya' ? photoOf('maya', x, y, r) : letter === '?' ? nobody(x, y, r) : letterFace(x, y, r, letter, color));
@@ -26,24 +27,25 @@
     ? rect(18, 712, 276, 62, '#fff', 31, SOFT) + rect(22 + on * 92, 717, 86, 52, '#e6e8ee', 26) + [['phone', 'Calls'], ['', 'Contacts'], ['keypad', 'Keypad']].map(([m, s], i) => { const c = i === on ? BLUE : INK; return (m ? mark(m, 65 + i * 92, 736, c, 0.8) : face(65 + i * 92, 735, c, 0.9)) + text(65 + i * 92, 763, s, 12, c, 'middle', 600); }).join('') + glass(342, 743, 28) + mark('search', 342, 743, INK)
     : rect(0, 700, W, 100, '#e7ecf7') + rect(33 + on * 130, 712, 64, 32, '#c6dafb', 16) + [['house', 'Home'], ['keypad', 'Keypad'], ['', 'Voicemail']].map(([m, s], i) => (m === 'house' ? more(m, 65, 728, INK, 0.9) : m ? mark(m, 195, 728, INK, 0.8) : tape(325, 728, INK)) + text(65 + i * 130, 765, s, 13.5, INK, 'middle', i === on ? 700 : 400)).join(''));
   // open: the first row on Android opens to show its buttons.
-  const calls = (phone, { saved = false, open = false, menu = false } = {}) => {
+  // scam: the newest call is from a scammer, so its buttons can block it.
+  const calls = (phone, { saved = false, open = false, menu = false, scam = false, blocked = false, extra = '' } = {}) => {
     const apple = phone === 'apple';
     const top = CALL_TOP[phone];
     const high = apple ? 74 : 78;
-    const rows = callRow(saved).map(([name, kind, letter, color], i) => {
+    const rows = callRow(saved, scam ? SCAMMER : NUMBER).map(([name, kind, letter, color], i) => {
       const y = top + i * high + (open && i ? 76 : 0);
       if (y > 660) return '';
       const mid = y + high / 2;
       return (apple ? (i ? rect(84, y, 306, 1, '#e4e6ec') : '') : rect(16, y + 1, 358, high - 3 + (open && !i ? 76 : 0), open && !i ? '#dfe8fa' : '#fff', 20)) +
-        someone(name, letter, color, 50, mid, 24) + text(88, mid - 3, name, 18.5, INK, 'start', 600) + text(88, mid + 18, i ? kind : 'mobile, 2 minutes ago', 14.5, GRAY) + (apple ? text(310, mid + 5, i ? 'Yesterday' : TIME, 14, GRAY, 'end') + ringed(346, mid, 'phone') : mark('phone', 344, mid, INK, 0.9)) +
-        (open && !i ? [['Add contact', 84], ['Message', 195], ['History', 306]].map(([s, x]) => rect(x - 52, y + 84, 104, 50, s === 'Add contact' ? '#c6dafb' : '#fff', 25) + text(x, y + 115, s, 15.5, INK, 'middle', 600)).join('') : '');
+        someone(name, letter, color, 50, mid, 24) + text(88, mid - 3, name, 18.5, INK, 'start', 600) + text(88, mid + 18, i ? kind : blocked ? 'Blocked, just now' : scam ? 'mobile, just now' : 'mobile, 2 minutes ago', 14.5, blocked && !i ? '#c02626' : GRAY) + (apple ? text(310, mid + 5, i ? 'Yesterday' : TIME, 14, GRAY, 'end') + ringed(346, mid, 'phone') : mark('phone', 344, mid, INK, 0.9)) +
+        (open && !i && scam ? rect(32, y + 84, 112, 50, '#fff', 25) + text(88, y + 115, 'Message', 15.5, INK, 'middle', 600) + rect(154, y + 84, 204, 50, '#fbe3e3', 25) + mark('block', 180, y + 109, '#c02626', 0.8) + text(200, y + 115, 'Block/report spam', 16.5, '#a31d1d', 'start', 700) : open && !i ? [['Add contact', 84], ['Message', 195], ['History', 306]].map(([s, x]) => rect(x - 52, y + 84, 104, 50, s === 'Add contact' ? '#c6dafb' : '#fff', 25) + text(x, y + 115, s, 15.5, INK, 'middle', 600)).join('') : '');
     }).join('');
     const friends = [['Maya'], ['Tom', 'T', '#a8622a'], ['Sam', 'S', '#c04b5a'], ['Bea', 'B', '#8a4aa0']];
     return screen(phone, apple ? '#fff' : PALE, (apple
       ? rect(18, 66, 62, 42, '#fff', 21, SOFT) + text(49, 93, 'Edit', 17, INK, 'middle', 600) + text(195, 95, 'Calls', 19, INK, 'middle', 700) + glass(350, 87) + mark('filter', 350, 87, INK) +
         friends.map(([n, l, c], i) => { const x = 18 + i * 90; return inside('f' + i, `<rect x="${x}" y="128" width="84" height="104" rx="20"/>`, i ? rect(x, 128, 84, 104, c) + text(x + 42, 194, l, 38, '#fff', 'middle', 700) : rect(x, 128, 84, 104, '#f4d9b5') + photoOf('maya', x + 42, 180, 62)) + text(x + 42, 253, n, 14, INK, 'middle'); }).join('') + text(20, 292, 'Recents', 20, INK, 'start', 700)
       : rect(16, 64, 358, 52, '#e2e8f5', 26) + mark('search', 44, 90, GRAY) + text(68, 96, 'Search contacts', 17, GRAY) + photoOf('nana', 346, 90, 17) + friends.map(([n, l, c], i) => someone(n, l, c, 58 + i * 91, 164, 29) + text(58 + i * 91, 214, n, 14.5, INK, 'middle')).join('') + text(24, 254, 'Today', 15.5, DEEP, 'start', 700)) +
-      rows + phoneTabs(phone, 0) + (menu ? rect(0, 0, W, H, 'rgba(12,16,24,.16)') + rect(150, 72, 224, 290, '#fff', 32, SOFT) + [['phone', 'Calls'], ['', 'Missed'], ['tape', 'Voicemail'], ['shield', 'Unknown Callers'], ['block', 'Spam']].map(([m, s], i) => (m === 'tape' ? tape(180, 110 + i * 54, INK) : mark(m || 'cross', 180, 110 + i * 54, INK, 0.85)) + text(206, 116 + i * 54, s, 18) + (i ? '' : more('tick', 350, 110, BLUE, 0.7))).join('') : ''));
+      rows + phoneTabs(phone, 0) + (menu ? rect(0, 0, W, H, 'rgba(12,16,24,.16)') + rect(150, 72, 224, 290, '#fff', 32, SOFT) + [['phone', 'Calls'], ['', 'Missed'], ['tape', 'Voicemail'], ['shield', 'Unknown Callers'], ['block', 'Spam']].map(([m, s], i) => (m === 'tape' ? tape(180, 110 + i * 54, INK) : mark(m || 'cross', 180, 110 + i * 54, INK, 0.85)) + text(206, 116 + i * 54, s, 18) + (i ? '' : more('tick', 350, 110, BLUE, 0.7))).join('') : '') + extra);
   };
   const newestBox = (phone) => (phone === 'apple' ? box(16, CALL_TOP.apple, 300, 74) : box(16, CALL_TOP.android, 300, 78));
   const filterBox = box(322, 59, 56, 56);
@@ -53,9 +55,10 @@
 
   // ---- Saving a number ----
   const CREATE = 398;
-  const stranger = screen('apple', '#f1f2f7', glass(38, 88) + mark('back', 37, 88, INK) + rect(312, 66, 62, 44, '#fff', 22, SOFT) + text(343, 94, 'Edit', 17, INK, 'middle', 600) + nobody(195, 140, 50) + text(195, 226, NUMBER, 27, INK, 'middle', 700) +
-    ['talk', 'phone', 'video'].map((m, i) => circle(127 + i * 68, 268, 25, '#fff') + mark(m, 127 + i * 68, 268, BLUE, 0.85)).join('') + rect(16, 318, 358, 52, '#fff', 24) + text(36, 351, 'Incoming call, 2 minutes', 17.5) +
-    rect(16, CREATE, 358, 174, '#fff', 26) + ['Create New Contact', 'Add to Existing Contact', 'Share Contact'].map((s, i) => (i ? rect(36, CREATE + i * 58, 318, 1, '#e4e6ec') : '') + text(36, CREATE + 36 + i * 58, s, 18.5, BLUE)).join('') + rect(16, 594, 358, 56, '#fff', 26) + text(36, 629, 'Block Caller', 18.5, '#c02626'));
+  const strangerPage = (number, extra = '', blocked = false) => screen('apple', '#f1f2f7', glass(38, 88) + mark('back', 37, 88, INK) + rect(312, 66, 62, 44, '#fff', 22, SOFT) + text(343, 94, 'Edit', 17, INK, 'middle', 600) + nobody(195, 140, 50) + text(195, 226, number, 27, INK, 'middle', 700) +
+    ['talk', 'phone', 'video'].map((m, i) => circle(127 + i * 68, 268, 25, '#fff') + mark(m, 127 + i * 68, 268, BLUE, 0.85)).join('') + rect(16, 318, 358, 52, '#fff', 24) + text(36, 351, number === SCAMMER ? 'Incoming call, 1 minute' : 'Incoming call, 2 minutes', 17.5) +
+    rect(16, CREATE, 358, 174, '#fff', 26) + ['Create New Contact', 'Add to Existing Contact', 'Share Contact'].map((s, i) => (i ? rect(36, CREATE + i * 58, 318, 1, '#e4e6ec') : '') + text(36, CREATE + 36 + i * 58, s, 18.5, BLUE)).join('') + rect(16, 594, 358, 56, '#fff', 26) + text(36, 629, blocked ? 'Unblock Caller' : 'Block Caller', 18.5, '#c02626') + extra);
+  const stranger = strangerPage(NUMBER);
   const createBox = box(16, CREATE, 358, 58);
   const cursor = (x, y, c = BLUE) => rect(x, y, 2, 26, c);
   const newContact = (phone, word) => {
@@ -163,8 +166,8 @@
   const SUN = { apple: { from: [238, 446], to: [238, 336] }, android: { from: [90, 156], to: [292, 156] } };
   const dim = (t) => rect(0, 0, W, H, '#000', 0, `opacity="${(0.5 * (1 - t)).toFixed(2)}"`);
   // The same quick panel as the flashlight lesson, with the light turned low.
-  const panel = (phone, t) => (phone === 'apple' ? control(false, 0.06 + 0.9 * t) : rect(0, 0, W, H, '#0d1f22') + text(20, 100, SHORT_DAY, 20, '#e9f3f2') + rect(20, 128, 350, 56, '#24393d', 20) + rect(20, 128, 70 + 202 * t, 56, '#c5e8df', 20) + rect(90 + 202 * t - 3, 122, 6, 68, '#c5e8df', 3) + mark('sun', 340, 156, '#e9f3f2') +
-    tile(20, 206, tick('wifi'), 'Internet', 'Home', true) + tile(200, 206, tick('bluetooth'), 'Bluetooth', 'Off', false) + tile(20, 284, (x, y, c) => more('torch', x, y, c), 'Flashlight', 'Off', false) + tile(200, 284, (x, y, c) => more('moon', x, y, c), 'Modes', 'Off', false) + tile(20, 362, tick('plane'), 'Airplane', 'Off', false) + tile(200, 362, (x, y, c) => more('alarm', x, y, c), 'Alarm', '7:00 AM', false));
+  const panel = (phone, t, fly = false) => (phone === 'apple' ? control(false, 0.06 + 0.9 * t, fly) : rect(0, 0, W, H, '#0d1f22') + text(20, 100, SHORT_DAY, 20, '#e9f3f2') + rect(20, 128, 350, 56, '#24393d', 20) + rect(20, 128, 70 + 202 * t, 56, '#c5e8df', 20) + rect(90 + 202 * t - 3, 122, 6, 68, '#c5e8df', 3) + mark('sun', 340, 156, '#e9f3f2') +
+    tile(20, 206, tick('wifi'), 'Internet', fly ? 'Off' : 'Home', !fly) + tile(200, 206, tick('bluetooth'), 'Bluetooth', 'Off', false) + tile(20, 284, (x, y, c) => more('torch', x, y, c), 'Flashlight', 'Off', false) + tile(200, 284, (x, y, c) => more('moon', x, y, c), 'Modes', 'Off', false) + tile(20, 362, tick('plane'), 'Airplane', fly ? 'On' : 'Off', fly) + tile(200, 362, (x, y, c) => more('alarm', x, y, c), 'Alarm', '7:00 AM', false));
   const bright = (phone, t, withKnob) => screen(phone, '#1b2140', homeBody(phone) + panel(phone, t) + dim(t) + (withKnob && phone === 'android' ? `<g transform="translate(${SUN.android.to[0] - 33} 123)">${BAR}</g>` : ''), '#fff');
   const dimPull = (phone, t) => screen(phone, '#1c1737', homeBody(phone) + (t ? (phone === 'apple' ? `<g opacity="${t}">${panel(phone, 0)}</g>` : `<g transform="translate(0 ${-H * (1 - t)})">${panel(phone, 0)}</g>`) : '') + dim(0), '#fff');
   const sunSlide = (phone) => ({ from: at(...SUN[phone].from), to: at(...SUN[phone].to) });
@@ -195,5 +198,6 @@
   const mailDots = box(336, 60, 50, 56);
   const spamBox = box(172, 312, 206, 54);
 
-  Object.assign(PT.draw, { NUMBER, calls, newestBox, filterBox, voicemailRow, voicemailTab, addBox, stranger, createBox, newContact, saveName, voicemails, messageBox, playBox, maps, mapsBox, notes, penBox, textBox, writing, doneBox, bright, dimPull, sunSlide, sunBox, inbox, prizeBox, prize, binBox, mailDots, spamBox });
+  Object.assign(PT.kit, { strangerPage, panel }); // For draw-extra.js.
+  Object.assign(PT.draw, { NUMBER, SCAMMER, calls, newestBox, filterBox, voicemailRow, voicemailTab, addBox, stranger, createBox, newContact, saveName, voicemails, messageBox, playBox, maps, mapsBox, notes, penBox, textBox, writing, doneBox, bright, dimPull, sunSlide, sunBox, inbox, prizeBox, prize, binBox, mailDots, spamBox });
 })();
